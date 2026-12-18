@@ -1,26 +1,165 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * ABN Cleanroom Technology theme (docs/brand.md, docs/design-tokens.md).
+ * Palette values live here once; components use the semantic tokens below
+ * (bg-primary, text-muted-foreground, bg-sidebar, ...) or the abn-* tokens,
+ * never ad-hoc hex values.
+ */
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand palette */
+  --abn-navy: #004974;
+  --abn-teal: #1b93a5;
+  --abn-cyan: #00c7e5;
+  --abn-light-cyan: #aff4ff;
+  --abn-pale-teal: #afdcdf;
+  --abn-steel: #86bcbf;
+  --abn-muted: #6499a2;
+  --abn-gray: #bfbfbf;
+  --abn-surface: #f5f9fa;
+  --abn-white: #ffffff;
+  --abn-black: #000000;
+
+  /* Derived tints for accessible text contrast (see src/lib/brand/tokens.ts) */
+  --abn-ink: #001a29; /* navy 35% + black */
+  --abn-navy-text: #336d90; /* navy 80% + white */
+  --abn-teal-text: #146e7c; /* teal 75% + black */
+
+  --abn-gradient: linear-gradient(135deg, #004974 0%, #1b93a5 55%, #00c7e5 100%);
+
+  --radius: 0.5rem;
+
+  /* Semantic tokens (shadcn/ui contract) */
+  --background: var(--abn-surface);
+  --foreground: var(--abn-ink);
+  --card: var(--abn-white);
+  --card-foreground: var(--abn-ink);
+  --popover: var(--abn-white);
+  --popover-foreground: var(--abn-ink);
+  --primary: var(--abn-navy);
+  --primary-foreground: var(--abn-white);
+  --secondary: color-mix(in srgb, var(--abn-pale-teal) 45%, var(--abn-white));
+  --secondary-foreground: var(--abn-navy);
+  --muted: color-mix(in srgb, var(--abn-pale-teal) 22%, var(--abn-white));
+  --muted-foreground: var(--abn-navy-text);
+  --accent: color-mix(in srgb, var(--abn-pale-teal) 35%, var(--abn-white));
+  --accent-foreground: var(--abn-navy);
+  /* Status tones are outside the palette: muted, accessible, used sparingly. */
+  --destructive: #b42318;
+  --success: #2e7d4f;
+  --warning: #9a6700;
+  --border: color-mix(in srgb, var(--abn-steel) 40%, var(--abn-white));
+  --input: var(--abn-gray);
+  --ring: var(--abn-teal);
+
+  --chart-1: var(--abn-navy);
+  --chart-2: var(--abn-teal);
+  --chart-3: var(--abn-cyan);
+  --chart-4: var(--abn-steel);
+  --chart-5: var(--abn-muted);
+
+  /* Navy sidebar */
+  --sidebar: var(--abn-navy);
+  --sidebar-foreground: var(--abn-white);
+  --sidebar-primary: var(--abn-cyan);
+  --sidebar-primary-foreground: var(--abn-navy);
+  --sidebar-accent: color-mix(in srgb, var(--abn-white) 12%, var(--abn-navy));
+  --sidebar-accent-foreground: var(--abn-white);
+  --sidebar-border: color-mix(in srgb, var(--abn-steel) 30%, var(--abn-navy));
+  --sidebar-ring: var(--abn-cyan);
 }
 
 @theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Direct brand tokens: bg-abn-navy, text-abn-teal-text, border-abn-pale-teal, ... */
+  --color-abn-navy: var(--abn-navy);
+  --color-abn-teal: var(--abn-teal);
+  --color-abn-cyan: var(--abn-cyan);
+  --color-abn-light-cyan: var(--abn-light-cyan);
+  --color-abn-pale-teal: var(--abn-pale-teal);
+  --color-abn-steel: var(--abn-steel);
+  --color-abn-muted: var(--abn-muted);
+  --color-abn-gray: var(--abn-gray);
+  --color-abn-surface: var(--abn-surface);
+  --color-abn-ink: var(--abn-ink);
+  --color-abn-navy-text: var(--abn-navy-text);
+  --color-abn-teal-text: var(--abn-teal-text);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility bg-abn-gradient {
+  background-image: var(--abn-gradient);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply bg-background;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-primary;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

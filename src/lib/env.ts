@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+/**
+ * Environment configuration.
+ *
+ * Every integration is optional in Phase 1: the application must start and
+ * render without Supabase or Claude credentials and show a "not configured"
+ * state instead. Values are validated with Zod; invalid values are treated as
+ * "not configured" and reported, never silently used.
+ *
+ * Public values (NEXT_PUBLIC_*) are inlined into the browser bundle by Next.js.
+ * Server-only values must never be read from client components — use
+ * `getServerEnv()` from server code only (see `src/lib/env.server.ts`).
+ */
+
+const optionalString = z
+  .string()
+  .trim()
+  .transform((value) => (value === "" ? undefined : value))
+  .optional();
+
+export const publicEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: optionalString.pipe(z.url({ protocol: /^https?$/ }).optional()),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString,
+  NEXT_PUBLIC_WORKSPACE_NAME: optionalString,
+});
+
+export const serverEnvSchema = z.object({
+  ANTHROPIC_API_KEY: optionalString,
+  ANTHROPIC_MODEL: optionalString,
+  SUPABASE_SECRET_KEY: optionalString,
+});
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export type EnvParseResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; data: Partial<T>; issues: string[] };
+
+export function parseEnv<T extends z.ZodType>(
+  schema: T,
+  source: Record<string, string | undefined>,
+): EnvParseResult<z.infer<T>> {
+  const result = schema.safeParse(source);
+  if (result.success) {
+    return { ok: true, data: result.data };
+  }
+  return {
+    ok: false,
+    data: {},
+    issues: result.error.issues.map(
+      (issue) => `${issue.path.join(".") || "env"}: ${issue.message}`,
+    ),
+  };
+}
+
+export const DEFAULT_WORKSPACE_NAME = "ABN Cleanroom Technology";
+
+/**
+ * Public environment. NEXT_PUBLIC_* variables must be referenced literally so
+ * Next.js can inline them in the client bundle.
+ */
+export function getPublicEnv(): EnvParseResult<PublicEnv> {
+  return parseEnv(publicEnvSchema, {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_WORKSPACE_NAME: process.env.NEXT_PUBLIC_WORKSPACE_NAME,
+  });
+}
+
+export function getWorkspaceName(): string {
+  const env = getPublicEnv();
+  return (env.ok && env.data.NEXT_PUBLIC_WORKSPACE_NAME) || DEFAULT_WORKSPACE_NAME;
+}
