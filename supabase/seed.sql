@@ -1,0 +1,1 @@
+-- TalentScope seed data (Phase 2). Fictional data only; never real candidates.
