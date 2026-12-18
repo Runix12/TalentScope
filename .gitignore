@@ -1,9 +1,28 @@
+# dependencies
 node_modules/
+.pnp
+.pnp.*
+
+# next.js / build output
 .next/
 out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files: never commit real credentials
 .env*
 !.env.example
-*.log
-.vercel/
-coverage/
 
+# testing
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# misc
+*.log
+*.pem
+.DS_Store
+.vercel/
