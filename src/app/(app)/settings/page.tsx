@@ -6,7 +6,8 @@ import { Settings } from "lucide-react";
 import { IntegrationStatusList } from "@/components/common/integration-status-list";
 import { ModulePlaceholder } from "@/components/common/module-placeholder";
 import { PageHeader } from "@/components/common/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeading } from "@/components/common/card-heading";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -35,7 +36,7 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base text-primary">Integrations</CardTitle>
+          <CardHeading>Integrations</CardHeading>
           <CardDescription>
             Configuration status only. &ldquo;Configured&rdquo; means credentials are present; it does not mean a
             connection was tested.
@@ -50,7 +51,7 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base text-primary">Roles and permissions</CardTitle>
+          <CardHeading>Roles and permissions</CardHeading>
           <CardDescription>
             Initial role model. Enforced on the server and with database row-level security from Phase 2.
           </CardDescription>

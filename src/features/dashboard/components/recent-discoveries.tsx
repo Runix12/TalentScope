@@ -1,7 +1,8 @@
 import { UserRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeading } from "@/components/common/card-heading";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import type { CandidateDiscovery, VacancySummary } from "@/features/dashboard/types";
 import { formatShortDate } from "@/lib/format";
 import { PIPELINE_STAGES, REGION_LABELS } from "@/lib/validation";
@@ -20,7 +21,7 @@ export function RecentDiscoveries({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base text-primary">Recent candidate discoveries</CardTitle>
+        <CardHeading>Recent candidate discoveries</CardHeading>
         <CardDescription>Newest profiles and the vacancy they were found for.</CardDescription>
       </CardHeader>
       <CardContent>

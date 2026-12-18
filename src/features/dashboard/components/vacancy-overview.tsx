@@ -1,7 +1,8 @@
 import { TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeading } from "@/components/common/card-heading";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -18,7 +19,7 @@ export function VacancyOverview({ rows }: { rows: readonly VacancyOverviewRow[] 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base text-primary">Active vacancy overview</CardTitle>
+        <CardHeading>Active vacancy overview</CardHeading>
         <CardDescription>Open and paused vacancies with their current candidate flow.</CardDescription>
       </CardHeader>
       <CardContent className="px-0">

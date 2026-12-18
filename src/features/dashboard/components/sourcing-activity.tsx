@@ -1,4 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeading } from "@/components/common/card-heading";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { SourcingRunStatus, SourcingRunSummary, VacancySummary } from "@/features/dashboard/types";
 import { formatDateTime } from "@/lib/format";
@@ -22,7 +23,7 @@ export function SourcingActivity({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base text-primary">Recent sourcing activity</CardTitle>
+        <CardHeading>Recent sourcing activity</CardHeading>
         <CardDescription>Latest runs, with new profiles and skipped duplicates.</CardDescription>
       </CardHeader>
       <CardContent>

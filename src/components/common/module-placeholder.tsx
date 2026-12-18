@@ -23,7 +23,7 @@ export function ModulePlaceholder({ module, icon: Icon }: { module: ModuleDefini
             <Badge className="border-white/40 bg-white/15 font-normal text-white" variant="outline">
               {module.plannedPhaseLabel}
             </Badge>
-            <h2 className="text-xl font-semibold text-white">{module.title} is not available yet</h2>
+            <h2 className="text-xl font-semibold text-white">{module.placeholderTitle ?? `${module.title} is not available yet`}</h2>
             <p className="max-w-2xl text-sm font-light text-white/90">{module.summary}</p>
           </div>
         </div>

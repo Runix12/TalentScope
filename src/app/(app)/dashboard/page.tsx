@@ -40,7 +40,7 @@ export default async function DashboardPage() {
         </div>
       ) : null}
 
-      <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Active vacancies" value={metrics.activeVacancies} hint="Status: open" icon={BriefcaseBusiness} />
         <StatCard label="Candidate profiles" value={metrics.totalCandidateProfiles} hint="In the talent database" icon={Users} />
         <StatCard label="New this week" value={metrics.newCandidatesThisWeek} hint="Weekly target: 10–25 profiles" icon={UserPlus} />
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
 
       <VacancyOverview rows={metrics.vacancyOverview} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <SourcingActivity runs={metrics.recentSourcingRuns} vacancies={data.vacancies} />
         <RecentDiscoveries candidates={metrics.recentDiscoveries} vacancies={data.vacancies} />
       </div>

@@ -3,7 +3,8 @@ import { SquareKanban, UserCheck } from "lucide-react";
 
 import { ModulePlaceholder } from "@/components/common/module-placeholder";
 import { PageHeader } from "@/components/common/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeading } from "@/components/common/card-heading";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { pipelineModule } from "@/features/crm/module";
 import { PIPELINE_STAGES, RECRUITER_DECISION_STAGES } from "@/lib/validation";
 
@@ -16,7 +17,7 @@ export default function PipelinePage() {
       <ModulePlaceholder module={pipelineModule} icon={SquareKanban} />
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base text-primary">Recruitment stages</CardTitle>
+          <CardHeading>Recruitment stages</CardHeading>
           <CardDescription>
             Each candidate has a stage per vacancy. Stages marked with{" "}
             <UserCheck aria-label="recruiter decision" className="inline size-3.5 text-abn-navy" /> can only be set

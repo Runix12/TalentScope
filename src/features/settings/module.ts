@@ -5,6 +5,7 @@ export const settingsModule: ModuleDefinition = {
   title: "Settings",
   href: "/settings",
   summary: "Workspace, users, roles, integrations and privacy controls.",
+  placeholderTitle: "Workspace administration is not available yet",
   plannedPhase: 2,
   plannedPhaseLabel: "Phase 2 — Auth & database",
   capabilities: [
