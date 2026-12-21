@@ -3,13 +3,14 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 2 — Authentication & database.** Sign-in with Microsoft (ABN accounts),
-> invite-only access, organizations and roles, the full recruitment schema with row-level
-> security, and user management in Settings. Recruitment modules (jobs, candidates, pipeline)
-> get their screens in Phase 3; until then the dashboard shows clearly labelled **fictional demo data**.
+> **Status: Phase 3 — Recruitment CRM.** On top of Phase 2 (Microsoft sign-in for ABN accounts,
+> invite-only access, roles, the recruitment schema with row-level security): vacancies,
+> candidates with source provenance, a pipeline per vacancy, activities, tasks, GDPR records,
+> a live dashboard and global search. Without a Supabase project the app runs in demo mode with
+> clearly labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
-[`docs/design-tokens.md`](docs/design-tokens.md) · Next phase: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
+[`docs/design-tokens.md`](docs/design-tokens.md) · Phase 3 plan: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
 Working rules: [`CLAUDE.md`](CLAUDE.md)
 
 ## Stack
@@ -91,7 +92,7 @@ npm start
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright smoke tests (desktop + mobile) against a production build — run `npm run build` first; first time: `npx playwright install chromium` |
 | `npm run db:start` / `db:reset` / `db:stop` | Local Supabase stack (Docker): start, re-apply migrations + seed, stop |
-| `npm run test:db` | pgTAP database tests (RLS isolation, roles, pipeline guard, invitations) against the local stack; needs `pg_prove` (`apt install libtap-parser-sourcehandler-pgtap-perl`) |
+| `npm run test:db` | pgTAP database tests (RLS isolation, roles, pipeline guard, invitations, retention, candidate and CRM rules) against the local stack; needs `pg_prove` (`apt install libtap-parser-sourcehandler-pgtap-perl`) |
 | `npm run db:types` | Regenerates `src/types/database.ts` from the local database |
 | `npm run build:e2e-auth` / `test:e2e:auth` | Builds against the local stack into `.next-e2e-auth`, then runs the signed-in Playwright suite (resets the local database) |
 | `npm run check:secrets` | Scans the client bundle (`.next/static`) for server secrets — run after a build |
@@ -183,7 +184,7 @@ runs `npm run db:start` (redirect URI `http://127.0.0.1:54321/auth/v1/callback`)
 src/
   app/                    Routes (App Router)
     (app)/                Signed-in area: auth gate + app shell
-      dashboard/ jobs/ candidates/ sourcing/ matching/ pipeline/ analytics/ settings/
+      dashboard/ jobs/ candidates/ pipeline/ search/ sourcing/ matching/ analytics/ settings/
     sign-in/ access-pending/ auth/callback/   Authentication pages and OAuth callback
     layout.tsx            Fonts, metadata, providers
     globals.css           ABN theme tokens (Tailwind/shadcn)
@@ -193,12 +194,12 @@ src/
     common/               Page header, module placeholder, demo badge, stat card, ...
     brand/                Official logo components
   features/               One folder per module: metadata, queries, domain logic, components
-    dashboard/ jobs/ candidates/ sourcing/ matching/ crm/ analytics/ settings/
+    dashboard/ jobs/ candidates/ crm/ search/ sourcing/ matching/ analytics/ settings/
   lib/
     auth/                 Session context, server actions, redirect/domain rules
     supabase/             Browser, server and proxy (session refresh + redirect) clients
     claude/               Server-only Claude client and configuration
-    validation/           Zod schemas: jobs, pipeline stages, shared types
+    validation/           Zod schemas: jobs, candidates, pipeline, CRM (activities, tasks, GDPR), shared types
     permissions/          Role → permission policy (admin, recruiter, viewer)
     brand/                Palette tokens and contrast helpers (for tests)
     env.ts, env.server.ts Environment validation (public / server-only)
@@ -222,6 +223,39 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
 
+## Phase 3 — what is done and what is not
+
+**Done**
+- **Vacancies:** list with search and status filter, detail, create/edit, status changes
+  (draft → open → paused → closed, reopen), must-have / nice-to-have requirements.
+- **Candidates:** list with search, region and "retention date passed" filters; profile with
+  contact details, sources, retention dates, experience, education and skills. Every item shows
+  where it came from; missing facts are shown as "Unknown". Manual entry records how the profile
+  reached the recruiter. A duplicate e-mail is blocked; a same name + company asks for explicit
+  confirmation (accent-insensitive). Deleting needs a typed confirmation.
+- **Pipeline:** link a candidate to vacancies, move stages per vacancy with an optional reason,
+  stage history with who and when, overview per vacancy and a board per vacancy.
+- **Activities and tasks:** notes, calls, e-mails, messages and meetings (contact moments restart
+  the 6-month retention period); tasks with assignee and due date, overdue marking.
+- **GDPR records:** legal basis, purpose, privacy notice status and date, objection and
+  withdrawal, with a warning on the profile.
+- **Dashboard** on live organization data with "My open tasks"; **global search** over
+  candidates, vacancies and activity notes.
+- Database rules: author, task creator and reviewer are set by the database; activities and tasks
+  can only point at the same candidate's vacancy link; assignees must be in the organization;
+  consent bookkeeping rules (pgTAP, 159 tests in total).
+- Forms keep the entered values when validation fails.
+- Tests: 94 unit tests, 18 demo-mode e2e tests, 19 signed-in e2e tests (recruiter, viewer and
+  another organization).
+
+**Not done (later phases)**
+- CV upload and parsing (needs file storage under the retention rule).
+- AI analysis and matching (Phase 4), authorized sourcing integrations (Phase 5), weekly n8n
+  automation and notifications (Phase 6), analytics, audit log viewer and data-subject requests
+  (Phase 7).
+- Drag-and-drop on the pipeline board (stage changes use an explicit form).
+- Automatic deletion when the retention date has passed: records are flagged for review.
+
 ## Phase 2 — what is done and what is not
 
 **Done**
@@ -240,7 +274,6 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
 - CI job that runs the database tests, checks generated types and runs the signed-in e2e suite.
 
 **Not done (later phases)**
-- Jobs, candidates and pipeline screens on the new tables; dashboard on real data (Phase 3).
 - Audit log viewer and data-subject requests (Phase 7).
 - Microsoft sign-in has not been tested against the real ABN tenant: that needs the Entra ID app
   registration and a hosted Supabase project (see above). The flow is covered locally with

@@ -1,5 +1,9 @@
 # Recommended Phase 3 plan — Recruitment CRM
 
+> **Status: implemented** on the Phase 2 branch (see README, "Phase 3 — what is done and what is
+> not"). Decisions taken: manual candidate entry only (no CV upload yet); a vacancy requires only
+> title and function group.
+
 Goal (blueprint §11): recruiters can create and edit jobs and candidates, link candidates to jobs
 and manage pipeline stages. The tables, RLS and safeguards already exist (Phase 2); Phase 3 builds
 the screens and server logic on top of them.
