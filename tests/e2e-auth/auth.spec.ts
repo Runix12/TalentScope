@@ -148,3 +148,35 @@ test("a deactivated member loses access", async ({ browser }) => {
   await adminContext.close();
   await userContext.close();
 });
+
+test("retention period: 6 months by default, changeable by admins only", async ({ browser }) => {
+  const adminContext = await browser.newContext();
+  const admin = await adminContext.newPage();
+  await signIn(admin, "admin@example.com", "/settings");
+  const card = admin.locator("[data-slot=card]").filter({ has: admin.getByRole("heading", { name: "Data retention" }) });
+  await expect(card).toContainText("6 months");
+  await expect(card.getByText("Candidate profiles")).toBeVisible();
+
+  const form = admin.getByRole("form", { name: "Retention period" });
+  await form.getByLabel("Retention period (months)").fill("61");
+  await form.getByRole("button", { name: "Save period" }).click();
+  // The browser blocks out-of-range values before they reach the server (the server validates again).
+  expect(await form.getByLabel("Retention period (months)").evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(false);
+  await expect(form.getByRole("status")).toHaveCount(0);
+
+  await form.getByLabel("Retention period (months)").fill("12");
+  await form.getByRole("button", { name: "Save period" }).click();
+  await expect(form.getByRole("status")).toHaveText("Retention period set to 12 months.");
+  await expect(card).toContainText("12 months");
+  await form.getByLabel("Retention period (months)").fill("6");
+  await form.getByRole("button", { name: "Save period" }).click();
+  await expect(card).toContainText("6 months");
+  await adminContext.close();
+
+  const viewerContext = await browser.newContext();
+  const viewer = await viewerContext.newPage();
+  await signIn(viewer, "viewer@example.com", "/settings");
+  await expect(viewer.getByRole("heading", { name: "Data retention" })).toBeVisible();
+  await expect(viewer.getByRole("form", { name: "Retention period" })).toHaveCount(0);
+  await viewerContext.close();
+});

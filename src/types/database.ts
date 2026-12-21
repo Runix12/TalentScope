@@ -66,6 +66,13 @@ export type Database = {
             foreignKeyName: "activities_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
             isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
+          {
+            foreignKeyName: "activities_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
             referencedRelation: "candidates";
             referencedColumns: ["id", "organization_id"];
           },
@@ -234,6 +241,13 @@ export type Database = {
             foreignKeyName: "candidate_education_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
             isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
+          {
+            foreignKeyName: "candidate_education_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
             referencedRelation: "candidates";
             referencedColumns: ["id", "organization_id"];
           },
@@ -288,6 +302,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "candidate_experience_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
           {
             foreignKeyName: "candidate_experience_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
@@ -347,6 +368,13 @@ export type Database = {
             foreignKeyName: "candidate_skills_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
             isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
+          {
+            foreignKeyName: "candidate_skills_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
             referencedRelation: "candidates";
             referencedColumns: ["id", "organization_id"];
           },
@@ -401,6 +429,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "candidate_sources_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
           {
             foreignKeyName: "candidate_sources_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
@@ -516,6 +551,13 @@ export type Database = {
           withdrawal_at?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "consent_records_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
           {
             foreignKeyName: "consent_records_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
@@ -673,6 +715,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "job_matches_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
           {
             foreignKeyName: "job_matches_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
@@ -837,7 +886,7 @@ export type Database = {
       };
       organizations: {
         Row: {
-          candidate_retention_days: number | null;
+          candidate_retention_months: number;
           created_at: string;
           id: string;
           name: string;
@@ -845,14 +894,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          candidate_retention_days?: number | null;
+          candidate_retention_months?: number;
           created_at?: string;
           id?: string;
           name: string;
           updated_at?: string;
         };
         Update: {
-          candidate_retention_days?: number | null;
+          candidate_retention_months?: number;
           created_at?: string;
           id?: string;
           name?: string;
@@ -932,6 +981,13 @@ export type Database = {
           sourcing_run_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "sourcing_results_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
           {
             foreignKeyName: "sourcing_results_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
@@ -1074,6 +1130,13 @@ export type Database = {
             foreignKeyName: "tasks_candidate_id_organization_id_fkey";
             columns: ["candidate_id", "organization_id"];
             isOneToOne: false;
+            referencedRelation: "candidate_retention";
+            referencedColumns: ["candidate_id", "organization_id"];
+          },
+          {
+            foreignKeyName: "tasks_candidate_id_organization_id_fkey";
+            columns: ["candidate_id", "organization_id"];
+            isOneToOne: false;
             referencedRelation: "candidates";
             referencedColumns: ["id", "organization_id"];
           },
@@ -1095,7 +1158,26 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      candidate_retention: {
+        Row: {
+          candidate_id: string;
+          last_contact_at: string | null;
+          organization_id: string;
+          retention_expired: boolean | null;
+          retention_expires_at: string | null;
+          retention_months: number;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "candidates_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       claim_invitation: { Args: Record<PropertyKey, never>; Returns: string };

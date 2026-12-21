@@ -45,3 +45,35 @@ export async function listOpenInvitations(): Promise<InvitationRow[]> {
   if (error) throw new Error("Could not load invitations");
   return data.map((i) => ({ id: i.id, email: i.email, role: i.role, expiresAt: i.expires_at }));
 }
+
+export interface RetentionSummary {
+  months: number;
+  candidates: number;
+  expired: number;
+  nextExpiry: string | null;
+}
+
+/** Retention period of the caller's organization and how many candidates are past it. */
+export async function getRetentionSummary(organizationId: string): Promise<RetentionSummary | null> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  const [org, all, expired, next] = await Promise.all([
+    supabase.from("organizations").select("candidate_retention_months").eq("id", organizationId).single(),
+    supabase.from("candidate_retention").select("candidate_id", { count: "exact", head: true }),
+    supabase.from("candidate_retention").select("candidate_id", { count: "exact", head: true }).eq("retention_expired", true),
+    supabase
+      .from("candidate_retention")
+      .select("retention_expires_at")
+      .eq("retention_expired", false)
+      .order("retention_expires_at")
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (org.error) throw new Error("Could not load the retention period");
+  return {
+    months: org.data.candidate_retention_months,
+    candidates: all.count ?? 0,
+    expired: expired.count ?? 0,
+    nextExpiry: next.data?.retention_expires_at ?? null,
+  };
+}

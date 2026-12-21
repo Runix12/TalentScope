@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { RetentionSection } from "@/features/settings/components/retention-section";
 import { TeamSection } from "@/features/settings/components/team-section";
 import { settingsModule } from "@/features/settings/module";
 import { getIntegrationStatuses } from "@/lib/integrations.server";
@@ -37,6 +38,10 @@ export default function SettingsPage() {
 
       <Suspense fallback={<Skeleton className="h-48 w-full" />}>
         <TeamSection />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <RetentionSection />
       </Suspense>
 
       <Card>

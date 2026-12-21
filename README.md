@@ -133,9 +133,13 @@ Values are validated with Zod (`src/lib/env.ts`). Missing or invalid values neve
   cannot move a candidate into a recruiter decision stage (shortlisted, contacted, hired, …).
   Every change to organizations, profiles, invitations and recruitment data is written to
   `audit_logs` (column names only, never values).
-- **Retention:** the candidate retention period is **not decided yet**
-  (`organizations.candidate_retention_days` is empty). It must be set before real candidate data
-  is imported.
+- **Retention:** candidate (contact) data is kept **6 months after the last contact**
+  (`organizations.candidate_retention_months`, default 6, admins can change it in
+  **Settings → Data retention**). The last contact is the latest of: profile created, profile
+  collected again by a source, a call / e-mail / message / meeting, or a pipeline step; internal
+  notes do not count. `public.candidate_retention` gives each candidate's retention date.
+  Nothing is deleted automatically: candidates past their date are counted in Settings and get a
+  review list in the candidates module; deletion is a separate, recorded action.
 
 ### Setting up Microsoft sign-in (hosted Supabase project)
 
@@ -226,9 +230,10 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
   (jobs, requirements, candidates with experience/education/skills and source provenance,
   job matches with stage history, AI assessments, sourcing runs/results, activities, tasks,
   consent records). RLS on all 19 tables; composite foreign keys stop cross-organization links.
-- 119 pgTAP tests: isolation for every organization-scoped table, role permissions, column
+- Retention: 6 months after the last contact, per candidate retention dates, Settings card.
+- 134 pgTAP tests: isolation for every organization-scoped table, role permissions, column
   protection, last-admin and self-change protection, pipeline stage guard and history,
-  invitation and bootstrap flow, verified-e-mail requirement.
+  invitation and bootstrap flow, verified-e-mail requirement, retention calculation.
 - Microsoft sign-in, sign-out, access-pending page, route protection, optional domain allow-list,
   open-redirect protection; top bar shows the user, role and organization.
 - Settings → Team: members, roles, (de)activation, invitations (admin), read-only for others.
@@ -236,8 +241,7 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
 
 **Not done (later phases)**
 - Jobs, candidates and pipeline screens on the new tables; dashboard on real data (Phase 3).
-- Audit log viewer, retention period and data-subject requests (Phase 7); the retention period
-  itself is still to be decided.
+- Audit log viewer and data-subject requests (Phase 7).
 - Microsoft sign-in has not been tested against the real ABN tenant: that needs the Entra ID app
   registration and a hosted Supabase project (see above). The flow is covered locally with
   password sign-in, which uses the same session, profile and invitation logic.

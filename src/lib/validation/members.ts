@@ -36,3 +36,11 @@ export function memberErrorMessage(code: string | undefined, fallback = "The cha
       return fallback;
   }
 }
+
+export const retentionSchema = z.object({
+  months: z.coerce
+    .number({ message: "Enter a number of months." })
+    .int("Enter a whole number of months.")
+    .min(1, "The retention period is at least 1 month.")
+    .max(60, "The retention period is at most 60 months."),
+});

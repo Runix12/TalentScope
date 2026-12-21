@@ -7,6 +7,7 @@ import {
   changeRoleSchema,
   inviteMemberSchema,
   memberErrorMessage,
+  retentionSchema,
   revokeInvitationSchema,
   setActiveSchema,
   type ActionResult,
@@ -105,4 +106,22 @@ export async function setMemberActive(_prev: ActionResult, formData: FormData): 
   if (error) return { ok: false, error: memberErrorMessage(error.code) };
   if (!data.length) return { ok: false, error: "Member not found." };
   return done(parsed.data.active ? "Member reactivated." : "Member deactivated.");
+}
+
+export async function updateRetention(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const parsed = retentionSchema.safeParse({ months: formData.get("months") });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid period." };
+
+  const check = await checkPermission("retention:manage");
+  if (!check.ok) return { ok: false, error: "You are not allowed to change the retention period." };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false, error: "Authentication is not configured." };
+
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ candidate_retention_months: parsed.data.months })
+    .eq("id", check.profile.organizationId)
+    .select("id");
+  if (error || !data.length) return { ok: false, error: memberErrorMessage(error?.code) };
+  return done(`Retention period set to ${parsed.data.months} months.`);
 }

@@ -40,13 +40,14 @@ $$;
 create table public.organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(trim(name)) between 2 and 160),
-  -- Candidate data retention in days. NULL = not decided yet; no automatic deletion runs.
-  candidate_retention_days integer check (candidate_retention_days is null or candidate_retention_days > 0),
+  -- Candidate data retention, counted from the last contact (see public.candidate_retention).
+  candidate_retention_months smallint not null default 6
+    check (candidate_retention_months between 1 and 60),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-comment on column public.organizations.candidate_retention_days is
-  'Retention period for candidate data in days. NULL means not yet decided (no automatic deletion).';
+comment on column public.organizations.candidate_retention_months is
+  'Retention period for candidate (contact) data in months after the last contact. ABN policy: 6 months.';
 
 create trigger organizations_set_updated_at
   before update on public.organizations
@@ -447,7 +448,7 @@ create policy "auditors read audit logs" on public.audit_logs
 
 -- Column-level hardening: members can only write the columns the UI needs.
 revoke insert, update, delete on public.organizations from authenticated;
-grant update (name, candidate_retention_days) on public.organizations to authenticated;
+grant update (name, candidate_retention_months) on public.organizations to authenticated;
 revoke insert, update, delete on public.profiles from authenticated;
 grant update (full_name, role, is_active) on public.profiles to authenticated;
 revoke update, delete on public.invitations from authenticated;

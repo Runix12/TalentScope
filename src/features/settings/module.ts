@@ -10,7 +10,7 @@ export const settingsModule: ModuleDefinition = {
   plannedPhaseLabel: "Phase 7 — Analytics & production readiness",
   capabilities: [
     "Audit log viewer (entries are already recorded)",
-    "Candidate retention period (not decided yet) and data-subject requests",
+    "Data-subject requests (access, correction, deletion) and the deletion review workflow",
     "Integration configuration and pause switches",
     "Country, region and language settings",
   ],

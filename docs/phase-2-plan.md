@@ -2,7 +2,7 @@
 
 > **Status: implemented in Phase 2** (see README "Phase 2 — what is done and what is not").
 > Decisions taken: Microsoft Entra ID sign-in with ABN accounts; the project owner is the first
-> admin (via `private.bootstrap_organization`); candidate retention period not decided yet.
+> admin (via `private.bootstrap_organization`); candidate retention 6 months after the last contact.
 
 Goal (blueprint §11): users can sign in; access boundaries are tested; the core schema
 migrates cleanly.

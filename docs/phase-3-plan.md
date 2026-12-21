@@ -8,8 +8,7 @@ the screens and server logic on top of them.
 1. Which job fields are required when a vacancy is created (the schema only requires title and
    function group).
 2. Candidate data entry in this phase: manual entry only, or also CV upload (CV upload means file
-   storage and a retention rule, so it depends on the retention decision).
-3. The candidate **retention period**: needed before real candidate data is entered.
+   storage, which must follow the 6-month retention rule).
 
 ## 1. Jobs
 - List with filters (status, function group, region), detail page, create/edit form.

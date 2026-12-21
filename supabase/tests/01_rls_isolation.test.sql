@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 \ir _fixtures.psql
 
-select plan(54);
+select plan(56);
 
 -- Every public table must have RLS enabled.
 select is(
@@ -16,7 +16,7 @@ create temp table org_tables as
   select table_name::text as tbl from information_schema.columns
   where table_schema = 'public' and column_name = 'organization_id' order by 1;
 grant select on org_tables to authenticated;
-select is((select count(*) from org_tables), 18::bigint, 'all 18 organization-scoped tables are covered');
+select is((select count(*) from org_tables), 19::bigint, 'all 19 organization-scoped tables and views are covered');
 
 -- Positive control: admin A sees its own rows in every table (so the zero counts below mean something).
 set local role authenticated;

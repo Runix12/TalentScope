@@ -40,3 +40,13 @@ describe("member management validation", () => {
     expect(memberErrorMessage("XX000", "fallback")).toBe("fallback");
   });
 });
+
+describe("retention period validation", () => {
+  it("accepts whole months between 1 and 60", async () => {
+    const { retentionSchema } = await import("@/lib/validation/members");
+    expect(retentionSchema.parse({ months: "6" }).months).toBe(6);
+    for (const bad of ["0", "61", "2.5", "six", ""]) {
+      expect(retentionSchema.safeParse({ months: bad }).success, bad).toBe(false);
+    }
+  });
+});
