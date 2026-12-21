@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AuditLogCard } from "@/features/audit/components/audit-log-card";
 import { AutomationSettingsSection } from "@/features/automation/components/automation-settings-section";
 import { RetentionSection } from "@/features/settings/components/retention-section";
 import { TeamSection } from "@/features/settings/components/team-section";
@@ -47,6 +48,10 @@ export default function SettingsPage() {
 
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <AutomationSettingsSection />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <AuditLogCard />
       </Suspense>
 
       <Card>

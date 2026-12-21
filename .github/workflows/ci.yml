@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run verify
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -40,6 +42,8 @@ jobs:
         run: npm run test:db
       - name: Generated database types are up to date
         run: npm run db:types && git diff --exit-code src/types/database.ts
+      - name: Backup and restore test
+        run: npm run db:restore-test
       - run: npx playwright install --with-deps chromium
       - run: npm run build:e2e-auth
       - name: Signed-in e2e tests

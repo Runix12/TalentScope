@@ -1331,6 +1331,8 @@ export type Database = {
     };
     Functions: {
       claim_invitation: { Args: Record<PropertyKey, never>; Returns: string };
+      record_data_export: { Args: { p_candidate_id: string }; Returns: undefined };
+      undo_import: { Args: { p_run_id: string }; Returns: Json };
     };
     Enums: {
       app_role: "admin" | "recruiter" | "viewer";

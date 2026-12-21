@@ -3,17 +3,19 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 6 — Weekly automation.** Built so far: Microsoft sign-in for ABN accounts
+> **Status: Phase 7 — all MVP phases built; production setup pending.** Built: Microsoft sign-in for ABN accounts
 > with invite-only access and roles, the recruitment schema with row-level security (Phase 2);
 > vacancies, candidates with source provenance, pipeline, activities, tasks, GDPR records,
 > dashboard and search (Phase 3); Job Intelligence and explainable, evidence-based matching with
 > recruiter review (Phase 4); a controlled candidate import with source adapters, deduplication
 > and a run log (Phase 5); a weekly n8n run with AI assessments within limits, a counts-only
-> summary, manual runs and a run log (Phase 6). Without a Supabase project the app runs in demo mode with clearly
+> summary, manual runs and a run log (Phase 6); analytics, an audit log viewer, data export for
+> access requests, undoing imports, security hardening, a restore test and operations runbooks
+> (Phase 7). Without a Supabase project the app runs in demo mode with clearly
 > labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
-[`docs/design-tokens.md`](docs/design-tokens.md) · Phase 3 plan: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
+[`docs/design-tokens.md`](docs/design-tokens.md) · Operations: [`docs/operations/`](docs/operations/README.md) · Phase 3 plan: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
 Working rules: [`CLAUDE.md`](CLAUDE.md)
 
 ## Stack
@@ -96,6 +98,7 @@ npm start
 | `npm run test:e2e` | Playwright smoke tests (desktop + mobile) against a production build — run `npm run build` first; first time: `npx playwright install chromium` |
 | `npm run db:start` / `db:reset` / `db:stop` | Local Supabase stack (Docker): start, re-apply migrations + seed, stop |
 | `npm run test:db` | pgTAP database tests (RLS isolation, roles, pipeline guard, invitations, retention, candidate and CRM rules) against the local stack; needs `pg_prove` (`apt install libtap-parser-sourcehandler-pgtap-perl`) |
+| `npm run db:restore-test` | Dumps the local database, restores it into a scratch database and compares row counts and RLS (see `docs/operations/backup-and-restore.md`) |
 | `npm run db:types` | Regenerates `src/types/database.ts` from the local database |
 | `npm run build:e2e-auth` / `test:e2e:auth` | Builds against the local stack into `.next-e2e-auth`, then runs the signed-in Playwright suite (resets the local database) |
 | `npm run check:secrets` | Scans the client bundle (`.next/static`) for server secrets — run after a build |
@@ -227,6 +230,35 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
   decision stages (shortlisted, contacted, hired, …).
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
+
+## Phase 7 — what is done and what is not
+
+**Done**
+- **Analytics** (`/analytics`, every role): weekly sourcing yield over 12 weeks against the 10–25
+  target, pipeline conversion (matches that ever reached each stage, from current stage and
+  history), match score distribution (unscored matches shown apart, never as low), source
+  performance (profiles per source reaching shortlisted / contacted) and data quality and
+  freshness. Counts only; every chart has a table view and per-bar descriptions.
+- **Audit log viewer** (Settings → Audit log, admins): who created, changed, deleted or exported
+  which record, filterable by record type and action, with changed field names only.
+- **Data subject requests:** candidate page → *Export all data* (admins) returns everything held
+  about the candidate as JSON and writes an audit entry first. Erasure and objection already
+  existed (Phase 3).
+- **Source-level deletion:** sourcing run → *Undo this import* (admins) removes the profiles the
+  import created, except those a recruiter has worked with since; the run log stays as evidence.
+- **Hardening:** Content-Security-Policy, HSTS, COOP and the existing headers; 60 AI requests per
+  user per hour; error pages without internals; public `/api/health` for uptime monitoring;
+  `npm audit` and the restore test in CI.
+- **Operations:** runbooks for deployment, backup and restore, monitoring, incident response,
+  privacy operations and AI governance, and the security review
+  ([`docs/operations/`](docs/operations/README.md)).
+- Tests: pgTAP 219, unit 135, demo e2e 18, signed-in e2e 36, restore test.
+
+**Not done / needs ABN**
+- Production setup (hosting choice, Supabase project, Entra ID, keys, n8n) — see
+  `docs/operations/deployment.md`.
+- A restore test on production backups, a penetration test, the DPIA and the EU AI Act
+  assessment.
 
 ## Phase 6 — what is done and what is not
 

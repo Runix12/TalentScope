@@ -19,7 +19,7 @@ test("root redirects to the dashboard", async ({ page }) => {
 test("dashboard shows key figures and labels demo data", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByText("Demo data").first()).toBeVisible();
-  await expect(page.getByText("This dashboard shows fictional demo data.")).toBeVisible();
+  await expect(page.getByText("This dashboard shows fictional demo data.").filter({ visible: true })).toBeVisible();
   const figures = page.getByRole("region", { name: "Key figures" });
   for (const label of ["Active vacancies", "Candidate profiles", "New this week", "Awaiting review"]) {
     await expect(figures.getByText(label, { exact: true })).toBeVisible();
@@ -54,7 +54,7 @@ test("sidebar navigates to every module", async ({ page, isMobile }) => {
 
 test("module pages explain scope and planned phase", async ({ page }) => {
   await page.goto("/analytics");
-  await expect(page.getByText("Phase 7 — Analytics & production readiness")).toBeVisible();
+  await expect(page.getByText("Weekly sourcing yield against the 10–25 profiles target")).toBeVisible();
   await page.goto("/sourcing");
   await expect(page.getByText("Connect a workspace to use this module")).toBeVisible();
   await expect(page.getByText(/no LinkedIn scraping/)).toBeVisible();

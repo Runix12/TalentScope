@@ -96,3 +96,39 @@ export async function importCandidates(
     `/sourcing/${outcome.runId}${outcome.ok && outcome.alreadyImported ? "?already=1" : ""}`,
   );
 }
+
+const undoSchema = z.object({
+  runId: uuidSchema,
+  confirm: z.literal("undo", { message: "Type undo to confirm." }),
+});
+
+/**
+ * Source-level deletion: removes the profiles this import created, except
+ * those a recruiter has worked with since (they are kept and counted). Admins
+ * only; the database checks the permission again and writes the audit entry.
+ */
+export async function undoImport(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const parsed = undoSchema.safeParse({
+    runId: formData.get("runId"),
+    confirm: (formText(formData, "confirm") ?? "").toLowerCase(),
+  });
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Type undo to confirm." };
+  const check = await checkPermission("retention:manage");
+  if (!check.ok) return { ok: false, error: "Only admins can undo an import." };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false, error: "Authentication is not configured." };
+
+  const { data, error } = await supabase.rpc("undo_import", { p_run_id: parsed.data.runId });
+  if (error) return { ok: false, error: "The import could not be undone." };
+  const result = z.object({ removed: z.number(), kept: z.number() }).safeParse(data);
+  revalidatePath(`/sourcing/${parsed.data.runId}`);
+  revalidatePath("/candidates");
+  if (!result.success) return { ok: true, message: "Import undone." };
+  const { removed, kept } = result.data;
+  return {
+    ok: true,
+    message:
+      `${removed} profile${removed === 1 ? "" : "s"} removed.` +
+      (kept ? ` ${kept} kept because a recruiter worked with them; delete those one by one if needed.` : ""),
+  };
+}

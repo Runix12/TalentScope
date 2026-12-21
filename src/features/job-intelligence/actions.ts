@@ -1,5 +1,6 @@
 "use server";
 
+import { AI_QUOTA_MESSAGE, withinAiQuota } from "@/lib/ai/quota.server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -58,6 +59,7 @@ export async function analyzeJobWithAi(
   if (!provider || !admin) {
     return { ok: false, error: "AI analysis is not configured on this server." };
   }
+  if (!(await withinAiQuota(admin, check.profile.id))) return { ok: false, error: AI_QUOTA_MESSAGE };
 
   const result = await provider.analyzeJob(buildJobAnalysisInput(job));
   if (!result.ok) return { ok: false, error: result.error };

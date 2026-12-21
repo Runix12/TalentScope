@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import type { ActionResult } from "@/lib/actions";
 import { getAiProvider } from "@/lib/ai/provider.server";
+import { AI_QUOTA_MESSAGE, withinAiQuota } from "@/lib/ai/quota.server";
 import { checkPermission } from "@/lib/auth/session.server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin.server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -38,6 +39,7 @@ export async function runMatchAssessment(
   const admin = createSupabaseAdminClient();
   if (!provider || !admin)
     return { ok: false, error: "AI matching is not configured on this server." };
+  if (!(await withinAiQuota(admin, check.profile.id))) return { ok: false, error: AI_QUOTA_MESSAGE };
 
   const outcome = await assessMatch(admin, provider, match, check.profile.id);
   if (!outcome.ok) return { ok: false, error: outcome.error };

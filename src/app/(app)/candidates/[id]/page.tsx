@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Download, Pencil } from "lucide-react";
 
 import { CardHeading } from "@/components/common/card-heading";
 import { PageHeader } from "@/components/common/page-header";
@@ -52,6 +52,7 @@ async function CandidateProfile({ params }: { params: Promise<{ id: string }> })
   const c = await getCandidate(id);
   if (!c) notFound();
   const canWrite = hasPermission(auth.profile.role, "candidates:write");
+  const canExport = hasPermission(auth.profile.role, "retention:manage");
   const sourceName = (sourceId: string | null) => {
     if (!sourceId) return "Entered by a recruiter";
     const s = c.sources.find((x) => x.id === sourceId);
@@ -196,6 +197,22 @@ async function CandidateProfile({ params }: { params: Promise<{ id: string }> })
                 The retention date has passed. Delete the record, or record a new contact if the
                 candidate agreed to stay in the database.
               </p>
+            ) : null}
+            {canExport ? (
+              <div className="space-y-1">
+                <a
+                  href={`/api/candidates/${c.id}/export`}
+                  download
+                  className="inline-flex items-center gap-1.5 text-sm text-abn-navy underline underline-offset-4"
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  Export all data (access request)
+                </a>
+                <p className="text-xs font-light text-muted-foreground">
+                  JSON file for a data subject access request. Each export is recorded in the audit
+                  log.
+                </p>
+              </div>
             ) : null}
             {canWrite ? <DeleteCandidateForm candidateId={c.id} fullName={c.fullName} /> : null}
           </CardContent>

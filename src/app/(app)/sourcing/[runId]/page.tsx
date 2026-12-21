@@ -13,9 +13,11 @@ import {
   ResultStatusBadge,
   RunStatusBadge,
 } from "@/features/sourcing/components/run-status-badge";
+import { UndoImportForm } from "@/features/sourcing/components/undo-import-form";
 import { getRun, type ResultStatus } from "@/features/sourcing/queries.server";
 import { getAuthContext } from "@/lib/auth/session.server";
 import { formatDateTime } from "@/lib/format";
+import { hasPermission } from "@/lib/permissions";
 import { uuidSchema } from "@/lib/validation/common";
 
 export const metadata: Metadata = { title: "Sourcing run" };
@@ -173,6 +175,10 @@ async function RunDetail({
             </ul>
           </CardContent>
         </Card>
+      ) : null}
+
+      {hasPermission(auth.profile.role, "retention:manage") && run.newProfiles > 0 ? (
+        <UndoImportForm runId={run.id} />
       ) : null}
     </>
   );

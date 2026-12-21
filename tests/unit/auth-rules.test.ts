@@ -38,7 +38,9 @@ describe("safeNextPath", () => {
 });
 
 describe("public paths", () => {
-  it("only sign-in, the OAuth callback and the secret-protected automation API are public", () => {
+  it("only sign-in, the OAuth callback, the health check and the secret-protected automation API are public", () => {
+    expect(isPublicPath("/api/health")).toBe(true);
+    expect(isPublicPath("/api/candidates/x/export")).toBe(false);
     expect(isPublicPath("/sign-in")).toBe(true);
     expect(isPublicPath("/auth/callback")).toBe(true);
     expect(isPublicPath("/api/automation/run")).toBe(true);

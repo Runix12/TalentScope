@@ -15,6 +15,7 @@
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:secrets",
     "db:start": "supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit",
     "db:reset": "supabase db reset",
+    "db:restore-test": "node scripts/restore-test.mjs",
     "test:db": "PGOPTIONS=--search_path=public,extensions pg_prove -d postgresql://postgres:postgres@127.0.0.1:54322/postgres supabase/tests/*.test.sql",
     "db:types": "supabase gen types typescript > src/types/database.ts && oxfmt src/types/database.ts",
     "build:e2e-auth": "node scripts/e2e-auth.mjs",
