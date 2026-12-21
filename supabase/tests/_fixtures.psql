@@ -72,6 +72,10 @@ insert into public.activities (organization_id, candidate_id, activity_type) val
   (:'org_a', :'cand_a', 'note'), (:'org_b', :'cand_b', 'note');
 insert into public.tasks (organization_id, candidate_id, description) values
   (:'org_a', :'cand_a', 'Call back'), (:'org_b', :'cand_b', 'Call back');
+insert into public.automation_settings (organization_id) values (:'org_a'), (:'org_b');
+insert into public.automation_runs (organization_id, trigger, run_key) values
+  (:'org_a', 'manual', 'manual:00000000-0000-4000-8000-00000000000a'),
+  (:'org_b', 'manual', 'manual:00000000-0000-4000-8000-00000000000b');
 -- Audit rows for both organizations come from the triggers above.
 
 -- Runs a count under the caller's privileges, so RLS applies.

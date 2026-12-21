@@ -7,9 +7,11 @@ export const SIGN_IN_PATH = "/sign-in";
 export const ACCESS_PENDING_PATH = "/access-pending";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const DEFAULT_AFTER_SIGN_IN = "/dashboard";
+/** Machine-to-machine endpoints: no session, they check their own shared secret. */
+export const AUTOMATION_API_PATH = "/api/automation";
 
 /** Paths reachable without a session. Everything else requires sign-in when Supabase is configured. */
-const PUBLIC_PATHS = [SIGN_IN_PATH, AUTH_CALLBACK_PATH];
+const PUBLIC_PATHS = [SIGN_IN_PATH, AUTH_CALLBACK_PATH, AUTOMATION_API_PATH];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

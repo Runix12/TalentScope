@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AutomationSection } from "@/features/automation/components/automation-section";
 import { RunStatusBadge } from "@/features/sourcing/components/run-status-badge";
 import { sourcingModule } from "@/features/sourcing/module";
 import { listRuns } from "@/features/sourcing/queries.server";
@@ -142,6 +143,9 @@ export default function Page() {
       <PageHeader title={sourcingModule.title} description={sourcingModule.summary} />
       <Suspense fallback={<Skeleton className="h-48 w-full" />}>
         <Runs />
+      </Suspense>
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <AutomationSection />
       </Suspense>
       <Sources />
     </>

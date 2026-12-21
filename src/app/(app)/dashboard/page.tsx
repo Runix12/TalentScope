@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatCard } from "@/components/common/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listOpenTasksFor } from "@/features/crm/queries.server";
+import { WeeklySummaryCard } from "@/features/automation/components/weekly-summary-card";
 import { MyTasks } from "@/features/dashboard/components/my-tasks";
 import { RecentDiscoveries } from "@/features/dashboard/components/recent-discoveries";
 import { SourcingActivity } from "@/features/dashboard/components/sourcing-activity";
@@ -77,6 +78,8 @@ async function DashboardContent() {
       </section>
 
       <VacancyOverview rows={metrics.vacancyOverview} live={!data.isDemo} />
+
+      {auth.status === "member" ? <WeeklySummaryCard /> : null}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         {tasks ? <MyTasks tasks={tasks} /> : null}

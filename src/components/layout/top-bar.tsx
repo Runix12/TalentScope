@@ -76,13 +76,16 @@ export function TopBar({ workspaceName, user }: { workspaceName: string; user: S
               variant="ghost"
               size="icon"
               className="text-abn-navy"
-              aria-label="Notifications (available from Phase 6)"
+              aria-label="Notifications (not available yet)"
               aria-disabled="true"
             >
               <Bell aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Notifications arrive with weekly automation (Phase 6)</TooltipContent>
+          <TooltipContent>
+            In-app notifications are not built yet. The weekly summary is on the dashboard and sent
+            by n8n.
+          </TooltipContent>
         </Tooltip>
 
         <DropdownMenu>

@@ -4,6 +4,9 @@ import { execFileSync } from "node:child_process";
  * Reads the URL, publishable key and secret key of the LOCAL Supabase stack (`supabase start`).
  * These are local development values, never committed and never a hosted project.
  */
+/** Fixed test value for the local automation endpoint. Not a real secret: local stack only. */
+export const LOCAL_AUTOMATION_SECRET = "local-e2e-automation-secret-not-for-production";
+
 export function localSupabaseEnv() {
   const out = execFileSync("npx", ["supabase", "status", "-o", "json"], {
     encoding: "utf8",
@@ -22,6 +25,7 @@ export function localSupabaseEnv() {
     SUPABASE_SECRET_KEY: secret,
     TALENTSCOPE_DEV_PASSWORD_LOGIN: "true",
     TALENTSCOPE_AI_PROVIDER: "fixture",
+    TALENTSCOPE_AUTOMATION_SECRET: LOCAL_AUTOMATION_SECRET,
     NEXT_DIST_DIR: ".next-e2e-auth",
   };
 }

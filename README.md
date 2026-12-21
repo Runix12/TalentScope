@@ -3,12 +3,13 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 5 — Authorized sourcing.** Built so far: Microsoft sign-in for ABN accounts
+> **Status: Phase 6 — Weekly automation.** Built so far: Microsoft sign-in for ABN accounts
 > with invite-only access and roles, the recruitment schema with row-level security (Phase 2);
 > vacancies, candidates with source provenance, pipeline, activities, tasks, GDPR records,
 > dashboard and search (Phase 3); Job Intelligence and explainable, evidence-based matching with
 > recruiter review (Phase 4); a controlled candidate import with source adapters, deduplication
-> and a run log (Phase 5). Without a Supabase project the app runs in demo mode with clearly
+> and a run log (Phase 5); a weekly n8n run with AI assessments within limits, a counts-only
+> summary, manual runs and a run log (Phase 6). Without a Supabase project the app runs in demo mode with clearly
 > labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
@@ -114,6 +115,7 @@ See [`.env.example`](.env.example).
 | `TALENTSCOPE_DEV_PASSWORD_LOGIN` | server | 2 | `true` enables password sign-in, only with a localhost Supabase URL |
 | `ANTHROPIC_API_KEY` | server | 4 | Never exposed to the browser |
 | `ANTHROPIC_MODEL` | server | 4 | Default `claude-opus-5-5` |
+| `TALENTSCOPE_AUTOMATION_SECRET` | server | 6 | Bearer secret for the n8n endpoint `POST /api/automation/run`, at least 32 characters; endpoint off without it |
 | `TALENTSCOPE_AI_PROVIDER` | server | 4 | Tests only: `fixture` = deterministic output instead of Claude; ignored unless Supabase is localhost |
 
 Values are validated with Zod (`src/lib/env.ts`). Missing or invalid values never crash the app;
@@ -210,7 +212,7 @@ src/
   types/database.ts       Generated database types (npm run db:types)
   proxy.ts                Next.js proxy (formerly middleware): session refresh, sign-in redirect
 supabase/                 config.jsonc, migrations/, seed.sql (fictional, local only), tests/ (pgTAP)
-workflows/n8n/            n8n workflow exports (Phase 6)
+workflows/n8n/            n8n workflow export for the weekly run (see its README)
 tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local Supabase)
 .claude/                  Claude Code skills and agents for this project
 ```
@@ -225,6 +227,40 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
   decision stages (shortlisted, contacted, hired, …).
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
+
+## Phase 6 — what is done and what is not
+
+**Done**
+- **Weekly run** (blueprint §8): the n8n workflow [`workflows/n8n/weekly-automation.json`](workflows/n8n/README.md)
+  calls `POST /api/automation/run` every Monday at 07:00 (Europe/Brussels) with a Bearer secret,
+  and repeats the call until the run is done. Each call works for about 40 seconds.
+- **Idempotent and retry-safe:** one run per organization per ISO week (`weekly:2026-W52`); a
+  repeated call never processes a week twice, an interrupted run continues where it stopped, and a
+  heartbeat lock stops two workers from processing the same run. After three unexpected errors a
+  run is marked failed.
+- **Steps:** (1) authorized API sources — none approved yet, and the run says so honestly;
+  (2) AI match assessments for matches in *Discovered* / *To review* on open vacancies with
+  approved requirements, only when no assessment exists for the current profile, vacancy and
+  prompt version, up to a per-run limit (spend cap). The same verification as a manual assessment
+  applies (quotes checked against the profile, answers mentioning protected characteristics
+  discarded); the pipeline stage is never changed; (3) a **summary with counts only**: new
+  profiles per source against the 10–25 target, matches awaiting review, import rows to check,
+  privacy notices to send (and older than 30 days), profiles past their retention date, overdue
+  tasks, open vacancies with low candidate flow.
+- **Controls:** Settings → *Weekly automation* (admins): pause switch (new organizations start
+  paused), AI assessments on/off, maximum assessments per run. Sourcing: **Run now** (recruiters
+  and admins), run log with **Continue** for unfinished runs, latest summary. Dashboard:
+  *Weekly summary* card. Settings → Integrations shows whether the n8n secret is configured.
+- **Security:** the endpoint compares the secret in constant time and is off without a secret of
+  at least 32 characters; runs are written only by the server; members read their own
+  organization's settings and runs (RLS); only admins change the settings.
+- Tests: pgTAP 207, unit 128, demo e2e 18, signed-in e2e 31.
+
+**Not done / needs a decision**
+- Sending the summary: the n8n e-mail node ships disabled; choose SMTP or Microsoft Teams and the
+  recipients in n8n.
+- In-app notifications are not built; the summary is on the dashboard and in the n8n message.
+- Collecting profiles automatically needs an approved API source (see Phase 5).
 
 ## Phase 5 — what is done and what is not
 
@@ -254,7 +290,7 @@ No API data provider is approved yet, so Phase 5 delivers the blueprint's altern
 **Not done / needs a decision**
 - An API provider (LinkedIn integration or a data provider) needs licences, a vendor assessment
   and a contract first; then it becomes a new adapter.
-- Imports run inside the request (max 500 rows); background jobs come with n8n (Phase 6).
+- Imports run inside the request (max 500 rows).
 - Undoing a whole import (source-level deletion) and merging duplicates are manual for now.
 
 ## Phase 4 — what is done and what is not

@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AutomationSettingsSection } from "@/features/automation/components/automation-settings-section";
 import { RetentionSection } from "@/features/settings/components/retention-section";
 import { TeamSection } from "@/features/settings/components/team-section";
 import { settingsModule } from "@/features/settings/module";
@@ -42,6 +43,10 @@ export default function SettingsPage() {
 
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <RetentionSection />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <AutomationSettingsSection />
       </Suspense>
 
       <Card>

@@ -38,3 +38,17 @@ describe("integration status", () => {
     expect(getClaudeStatus().state).toBe("not_configured");
   });
 });
+
+describe("n8n automation status", () => {
+  it("follows the automation secret", async () => {
+    const { getIntegrationStatuses } = await import("@/lib/integrations.server");
+    const n8n = () => getIntegrationStatuses().find((s) => s.id === "n8n");
+    vi.stubEnv("TALENTSCOPE_AUTOMATION_SECRET", "");
+    expect(n8n()?.state).toBe("not_configured");
+    vi.stubEnv("TALENTSCOPE_AUTOMATION_SECRET", "too-short");
+    expect(n8n()?.state).toBe("invalid");
+    vi.stubEnv("TALENTSCOPE_AUTOMATION_SECRET", "x".repeat(48));
+    expect(n8n()?.state).toBe("configured");
+    expect(JSON.stringify(getIntegrationStatuses())).not.toContain("x".repeat(48));
+  });
+});

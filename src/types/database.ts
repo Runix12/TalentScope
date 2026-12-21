@@ -198,6 +198,122 @@ export type Database = {
           },
         ];
       };
+      automation_runs: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          errors: NonNullable<Json>;
+          heartbeat_at: string | null;
+          id: string;
+          organization_id: string;
+          requested_by: string | null;
+          run_key: string;
+          started_at: string;
+          state: NonNullable<Json>;
+          status: string;
+          summary: Json | null;
+          trigger: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          created_at?: string;
+          errors?: NonNullable<Json>;
+          heartbeat_at?: string | null;
+          id?: string;
+          organization_id: string;
+          requested_by?: string | null;
+          run_key: string;
+          started_at?: string;
+          state?: NonNullable<Json>;
+          status?: string;
+          summary?: Json | null;
+          trigger: string;
+          updated_at?: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          created_at?: string;
+          errors?: NonNullable<Json>;
+          heartbeat_at?: string | null;
+          id?: string;
+          organization_id?: string;
+          requested_by?: string | null;
+          run_key?: string;
+          started_at?: string;
+          state?: NonNullable<Json>;
+          status?: string;
+          summary?: Json | null;
+          trigger?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "automation_runs_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      automation_settings: {
+        Row: {
+          ai_matching_enabled: boolean;
+          created_at: string;
+          id: string;
+          max_assessments_per_run: number;
+          organization_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          weekly_enabled: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          ai_matching_enabled?: boolean;
+          created_at?: string;
+          id?: string;
+          max_assessments_per_run?: number;
+          organization_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          weekly_enabled?: boolean;
+        };
+        Update: {
+          ai_matching_enabled?: boolean;
+          created_at?: string;
+          id?: string;
+          max_assessments_per_run?: number;
+          organization_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          weekly_enabled?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "automation_settings_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "automation_settings_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       candidate_education: {
         Row: {
           candidate_id: string;

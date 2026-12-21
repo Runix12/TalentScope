@@ -38,6 +38,11 @@ export const serverEnvSchema = z.object({
   AUTH_ALLOWED_EMAIL_DOMAINS: optionalString,
   /** "true" enables e-mail/password sign-in, only when Supabase runs on localhost. For local development and e2e tests. */
   TALENTSCOPE_DEV_PASSWORD_LOGIN: optionalString,
+  /**
+   * Shared secret for the weekly automation endpoint (n8n sends it as a Bearer
+   * token). At least 32 characters; the endpoint stays disabled otherwise.
+   */
+  TALENTSCOPE_AUTOMATION_SECRET: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
