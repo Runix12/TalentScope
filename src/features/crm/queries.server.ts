@@ -173,6 +173,7 @@ export interface PipelineCard {
   stage: PipelineStage;
   stageChangedAt: string;
   openTasks: number;
+  score: number | null;
 }
 
 export interface JobPipeline {
@@ -188,7 +189,7 @@ export async function getJobPipeline(jobId: string): Promise<JobPipeline | null>
     supabase
       .from("job_matches")
       .select(
-        "id, stage, stage_changed_at, candidate_id, candidates(full_name, current_company), tasks(status)",
+        "id, stage, stage_changed_at, score, candidate_id, candidates(full_name, current_company), tasks(status)",
       )
       .eq("job_id", jobId)
       .order("stage_changed_at", { ascending: false }),
@@ -204,6 +205,7 @@ export async function getJobPipeline(jobId: string): Promise<JobPipeline | null>
       stage: m.stage,
       stageChangedAt: m.stage_changed_at,
       openTasks: (m.tasks ?? []).filter((t) => t.status === "open").length,
+      score: m.score === null ? null : Number(m.score),
     })),
   };
 }

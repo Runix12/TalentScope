@@ -7,6 +7,7 @@ import { ArrowLeft, ListChecks } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StageForm } from "@/features/crm/components/crm-forms";
+import { ScoreBadge } from "@/features/matching/components/score-badge";
 import { StageBadge } from "@/features/crm/components/stage-badge";
 import { getJobPipeline, type PipelineCard } from "@/features/crm/queries.server";
 import { JobStatusBadge } from "@/features/jobs/components/job-status-badge";
@@ -48,6 +49,16 @@ function CandidateCard({
               {card.openTasks} open {card.openTasks === 1 ? "task" : "tasks"}
             </span>
           ) : null}
+        </span>
+        <span className="flex items-center gap-2 text-xs">
+          {card.score !== null ? <ScoreBadge score={card.score} /> : null}
+          <Link
+            href={`/matching/${card.matchId}`}
+            className="text-abn-teal-text hover:underline"
+            aria-label={`Match assessment for ${card.candidateName}`}
+          >
+            Match assessment
+          </Link>
         </span>
       </div>
       {canMove ? (

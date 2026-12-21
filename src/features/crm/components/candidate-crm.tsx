@@ -82,6 +82,13 @@ export async function CandidateCrm({
                       {m.jobStatus === "closed" ? (
                         <Badge variant="secondary">Vacancy closed</Badge>
                       ) : null}
+                      <Link
+                        href={`/matching/${m.id}`}
+                        className="text-xs text-abn-teal-text hover:underline"
+                        aria-label={`Match assessment for ${m.jobTitle}`}
+                      >
+                        Match assessment
+                      </Link>
                     </div>
                     <p className="text-xs font-light text-muted-foreground">
                       Since {formatDate(m.stageChangedAt)}

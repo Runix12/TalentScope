@@ -3,10 +3,11 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 3 — Recruitment CRM.** On top of Phase 2 (Microsoft sign-in for ABN accounts,
-> invite-only access, roles, the recruitment schema with row-level security): vacancies,
-> candidates with source provenance, a pipeline per vacancy, activities, tasks, GDPR records,
-> a live dashboard and global search. Without a Supabase project the app runs in demo mode with
+> **Status: Phase 4 — AI analysis and matching.** On top of Phase 2 (Microsoft sign-in for ABN
+> accounts, invite-only access, roles, the recruitment schema with row-level security) and
+> Phase 3 (vacancies, candidates with source provenance, pipeline, activities, tasks, GDPR
+> records, dashboard, search): Job Intelligence and explainable, evidence-based matching with
+> recruiter review. Without a Supabase project the app runs in demo mode with
 > clearly labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
@@ -20,7 +21,7 @@ Working rules: [`CLAUDE.md`](CLAUDE.md)
 | Framework | Next.js 16.5 (App Router, Cache Components), React 19, TypeScript 5 |
 | UI | Tailwind CSS 4, shadcn/ui (new-york-v4 primitives on Radix), lucide-react |
 | Data / auth | Supabase Postgres + Auth (`@supabase/ssr`), Microsoft Entra ID sign-in, Supabase CLI for local dev |
-| AI | Anthropic Claude API (`@anthropic-ai/sdk`) — server-only client factory, no calls in Phase 1 |
+| AI | Anthropic Claude API (`@anthropic-ai/sdk`) — server-only, structured outputs validated with Zod |
 | Validation | Zod 4 |
 | Tests | Vitest (unit), pgTAP (database), Playwright (end-to-end, demo and signed-in) |
 
@@ -107,11 +108,12 @@ See [`.env.example`](.env.example).
 | `NEXT_PUBLIC_WORKSPACE_NAME` | public | 1 | Top-bar workspace name; default "ABN Cleanroom Technology" |
 | `NEXT_PUBLIC_SUPABASE_URL` | public | 2 | Inlined at build time |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | 2 | Browser-safe; data protected by RLS |
-| `SUPABASE_SECRET_KEY` | server | 5+ | Reserved for privileged background jobs; not used by the app yet. Bypasses RLS |
+| `SUPABASE_SECRET_KEY` | server | 4 | Server-only writes of AI assessments and match scores, after an RLS-checked read. Bypasses RLS. AI stays off without it |
 | `AUTH_ALLOWED_EMAIL_DOMAINS` | server | 2 | Optional comma-separated allow-list (e.g. the ABN domain), checked after sign-in |
 | `TALENTSCOPE_DEV_PASSWORD_LOGIN` | server | 2 | `true` enables password sign-in, only with a localhost Supabase URL |
 | `ANTHROPIC_API_KEY` | server | 4 | Never exposed to the browser |
 | `ANTHROPIC_MODEL` | server | 4 | Default `claude-opus-5-5` |
+| `TALENTSCOPE_AI_PROVIDER` | server | 4 | Tests only: `fixture` = deterministic output instead of Claude; ignored unless Supabase is localhost |
 
 Values are validated with Zod (`src/lib/env.ts`). Missing or invalid values never crash the app;
 **Settings → Integrations** shows each integration as *Not configured*, *Configured* or *Invalid*.
@@ -223,6 +225,42 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
 
+## Phase 4 — what is done and what is not
+
+**Done**
+- **Job Intelligence** (vacancy page): Claude analyses the description into a standard title,
+  seniority, must/nice requirements, NL/FR/EN title variants, industry terms, adjacent sectors,
+  languages, travel and open questions. Every proposal carries the quote it rests on; quotes are
+  checked against the text, unverified proposals are flagged and not preselected, proposals about
+  protected characteristics are removed. Only what a recruiter selects is applied: requirements
+  (with the AI evidence and approver in their notes) and approved sourcing keywords (stamped with
+  who and when). The analysis shows as outdated when the vacancy changes.
+- **Matching** (`/matching`, match page, links from profiles and the pipeline board): on request,
+  Claude rates six criteria (experience 25, skills 25, industry 20, seniority 10, education 10,
+  location 10) with quotes from the profile and checks each approved requirement. Quotes that do
+  not occur in the profile are dropped and the rating becomes "unknown". The score is calculated
+  in code (`match-score-v1`): unknown criteria are left out, below 40% evidence coverage there is
+  no score ("Insufficient data"), and confidence depends on coverage. The page shows evidence,
+  gaps, unknowns, requirement coverage, model, prompt and score version, history and freshness.
+  The pipeline stage is never changed by AI.
+- Data minimisation: the candidate's name, contact details and profile link are never sent to
+  the model. Answers mentioning protected characteristics are discarded.
+- Database: scores, assessments and reviewer fields can only be written by the server; assessments
+  are immutable, organization-scoped (entity and author checked) and deleted with their subject.
+- Claude calls use structured outputs (Zod), `effort: high`, typed error handling and
+  **server-side refusal fallbacks** (`fallbacks: "default"`): a refused request may be answered
+  by a fallback model; the model that answered is stored.
+- Tests: pgTAP 174, unit 106, demo e2e 18, signed-in e2e 24 (fixture provider, never the live API).
+
+**Not done / needs a decision before production**
+- An **EU AI Act** assessment: recruitment AI is high-risk (human oversight, logging, transparency
+  towards candidates, data governance). Also a DPIA under GDPR.
+- Live Claude calls were not exercised in tests; they need `ANTHROPIC_API_KEY` and
+  `SUPABASE_SECRET_KEY` on the server.
+- Candidate Intelligence (§6.2: CV parsing, profile summaries), batch matching and configurable
+  weights. Audit entries for AI writes show actor "system"; the requesting user is in
+  `ai_assessments.created_by`.
+
 ## Phase 3 — what is done and what is not
 
 **Done**
@@ -250,7 +288,7 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
 
 **Not done (later phases)**
 - CV upload and parsing (needs file storage under the retention rule).
-- AI analysis and matching (Phase 4), authorized sourcing integrations (Phase 5), weekly n8n
+- Authorized sourcing integrations (Phase 5), weekly n8n
   automation and notifications (Phase 6), analytics, audit log viewer and data-subject requests
   (Phase 7).
 - Drag-and-drop on the pipeline board (stage changes use an explicit form).

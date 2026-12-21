@@ -26,13 +26,26 @@ export function getClaudeStatus(): IntegrationStatus {
   const base = { id: "claude", name: "Anthropic Claude API (AI analysis)", phase: 4 } as const;
   const env = getServerEnv();
   if (!env.ok) {
-    return { ...base, state: "invalid", detail: "Claude environment variables are present but invalid." };
+    return {
+      ...base,
+      state: "invalid",
+      detail: "Claude environment variables are present but invalid.",
+    };
   }
   if (!env.data.ANTHROPIC_API_KEY) {
     return {
       ...base,
       state: "not_configured",
-      detail: "No API key set. AI vacancy analysis and matching are switched off; no AI output is shown.",
+      detail:
+        "No API key set. AI vacancy analysis and matching are switched off; no AI output is shown.",
+    };
+  }
+  if (!env.data.SUPABASE_SECRET_KEY) {
+    return {
+      ...base,
+      state: "not_configured",
+      detail:
+        "API key present, but SUPABASE_SECRET_KEY is missing on the server, so AI results cannot be stored. AI is switched off.",
     };
   }
   return {

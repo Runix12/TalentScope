@@ -1,6 +1,11 @@
+import { z } from "zod";
+
 import { findSensitiveTerms, quoteOccursIn } from "@/lib/ai/evidence";
 import {
   MATCH_CRITERIA,
+  candidateFieldSchema,
+  criterionRatingSchema,
+  matchCriterionSchema,
   type CandidateField,
   type CriterionRating,
   type MatchAssessmentOutput,
@@ -143,3 +148,43 @@ export function sensitiveTermsIn(match: VerifiedMatch): string[] {
     ...match.criteria.flatMap((c) => [...c.gaps, ...c.unknowns]),
   ]);
 }
+
+/**
+ * What is stored for one match assessment: the verified output, the computed
+ * score and the requirements as they were worded at the time. Validated again
+ * when read back.
+ */
+export const storedMatchAssessmentSchema = z.object({
+  criteria: z.array(
+    z.object({
+      id: matchCriterionSchema,
+      label: z.string(),
+      weight: z.number(),
+      rating: criterionRatingSchema,
+      evidence: z.array(z.object({ field: candidateFieldSchema, quote: z.string() })),
+      gaps: z.array(z.string()),
+      unknowns: z.array(z.string()),
+      downgraded: z.boolean(),
+    }),
+  ),
+  requirements: z.array(
+    z.object({
+      requirementId: z.string(),
+      status: z.enum(["met", "partially_met", "not_met", "unknown"]),
+      field: candidateFieldSchema.nullable(),
+      quote: z.string().nullable(),
+    }),
+  ),
+  explanation: z.string(),
+  droppedQuotes: z.number(),
+  score: z.object({
+    score: z.number().nullable(),
+    coverage: z.number(),
+    confidence: z.enum(["low", "medium", "high"]),
+    version: z.string(),
+  }),
+  requirementTexts: z.array(
+    z.object({ id: z.string(), criterion: z.string(), type: z.enum(["must", "nice"]) }),
+  ),
+});
+export type StoredMatchAssessment = z.infer<typeof storedMatchAssessmentSchema>;
