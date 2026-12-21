@@ -190,7 +190,11 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": [
+      "http://127.0.0.1:3000/auth/callback",
+      "http://localhost:3000/auth/callback",
+      "http://127.0.0.1:3210/auth/callback"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -392,6 +396,19 @@
         // If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
         "skip_nonce_check": false,
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
+        "email_optional": false
+      },
+      // Microsoft Entra ID (ABN accounts). Single-tenant: set the tenant URL so only
+      // accounts from the ABN directory can sign in. See README > Authentication.
+      // Disabled locally by default; set "enabled": true with the env vars below to test SSO.
+      "azure": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_AZURE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_AZURE_SECRET)",
+        // https://login.microsoftonline.com/<directory (tenant) id>
+        "url": "env(SUPABASE_AUTH_EXTERNAL_AZURE_URL)",
+        "redirect_uri": "",
+        "skip_nonce_check": false,
         "email_optional": false
       }
     },

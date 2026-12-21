@@ -8,6 +8,8 @@ export function getServerEnv(): EnvParseResult<ServerEnv> {
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    AUTH_ALLOWED_EMAIL_DOMAINS: process.env.AUTH_ALLOWED_EMAIL_DOMAINS,
+    TALENTSCOPE_DEV_PASSWORD_LOGIN: process.env.TALENTSCOPE_DEV_PASSWORD_LOGIN,
   });
 }
 

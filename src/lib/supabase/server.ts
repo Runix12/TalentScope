@@ -2,6 +2,8 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/types/database";
 import { cookies } from "next/headers";
 
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -13,13 +15,13 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
  * Authorization must be enforced by RLS and server-side checks; never trust the
  * session object alone — use `supabase.auth.getClaims()` or `getUser()`.
  */
-export async function createSupabaseServerClient(): Promise<SupabaseClient | null> {
+export async function createSupabaseServerClient(): Promise<SupabaseClient<Database> | null> {
   const config = getSupabaseConfig();
   if (!config) return null;
 
   const cookieStore = await cookies();
 
-  return createServerClient(config.url, config.publishableKey, {
+  return createServerClient<Database>(config.url, config.publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

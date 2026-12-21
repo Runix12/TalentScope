@@ -1,6 +1,8 @@
 "use client";
 
-import { Bell, Building2, Search, UserRound } from "lucide-react";
+import { Bell, Building2, LogOut, Search, UserRound } from "lucide-react";
+
+import type { ShellUser } from "@/components/layout/app-shell";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,8 +17,9 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { signOut } from "@/lib/auth/actions";
 
-export function TopBar({ workspaceName }: { workspaceName: string }) {
+export function TopBar({ workspaceName, user }: { workspaceName: string; user: ShellUser | null }) {
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-white/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-white/85 sm:px-4">
       <SidebarTrigger className="text-abn-navy" aria-label="Toggle navigation" />
@@ -83,19 +86,39 @@ export function TopBar({ workspaceName }: { workspaceName: string }) {
               <span className="flex size-7 items-center justify-center rounded-full bg-secondary">
                 <UserRound aria-hidden="true" className="size-4" />
               </span>
-              <span className="hidden text-sm font-normal lg:inline">Not signed in</span>
+              <span className="hidden max-w-40 truncate text-sm font-normal lg:inline">
+                {user ? user.name : "Demo mode"}
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuLabel className="space-y-0.5">
-              <span className="block text-sm">Not signed in</span>
-              <span className="block text-xs font-light text-muted-foreground">
-                Authentication and roles arrive in Phase 2.
-              </span>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>Profile</DropdownMenuItem>
-            <DropdownMenuItem disabled>Sign out</DropdownMenuItem>
+            {user ? (
+              <>
+                <DropdownMenuLabel className="space-y-0.5">
+                  <span className="block truncate text-sm">{user.name}</span>
+                  <span className="block truncate text-xs font-light text-muted-foreground">{user.email}</span>
+                  <span className="block text-xs font-light text-abn-teal-text">
+                    {user.roleLabel} · {user.organizationName}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <form action={signOut}>
+                  <DropdownMenuItem asChild>
+                    <button type="submit" className="w-full">
+                      <LogOut aria-hidden="true" />
+                      Sign out
+                    </button>
+                  </DropdownMenuItem>
+                </form>
+              </>
+            ) : (
+              <DropdownMenuLabel className="space-y-0.5">
+                <span className="block text-sm">Demo mode</span>
+                <span className="block text-xs font-light text-muted-foreground">
+                  No Supabase project is connected, so sign-in is disabled and demo data is shown.
+                </span>
+              </DropdownMenuLabel>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

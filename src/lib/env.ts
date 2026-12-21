@@ -29,6 +29,10 @@ export const serverEnvSchema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   ANTHROPIC_MODEL: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
+  /** Comma-separated e-mail domains allowed to sign in (defence in depth next to the single-tenant Entra ID app). */
+  AUTH_ALLOWED_EMAIL_DOMAINS: optionalString,
+  /** "true" enables e-mail/password sign-in, only when Supabase runs on localhost. For local development and e2e tests. */
+  TALENTSCOPE_DEV_PASSWORD_LOGIN: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
