@@ -3,12 +3,13 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 1 — Foundation.** Application shell, navigation, branded UI, environment
-> validation and integration scaffolding. No database, authentication, sourcing or AI features
-> are active yet. The dashboard shows clearly labelled **fictional demo data**.
+> **Status: Phase 2 — Authentication & database.** Sign-in with Microsoft (ABN accounts),
+> invite-only access, organizations and roles, the full recruitment schema with row-level
+> security, and user management in Settings. Recruitment modules (jobs, candidates, pipeline)
+> get their screens in Phase 3; until then the dashboard shows clearly labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
-[`docs/design-tokens.md`](docs/design-tokens.md) · Next phase: [`docs/phase-2-plan.md`](docs/phase-2-plan.md) ·
+[`docs/design-tokens.md`](docs/design-tokens.md) · Next phase: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
 Working rules: [`CLAUDE.md`](CLAUDE.md)
 
 ## Stack
@@ -17,15 +18,16 @@ Working rules: [`CLAUDE.md`](CLAUDE.md)
 |---|---|
 | Framework | Next.js 16.5 (App Router, Cache Components), React 19, TypeScript 5 |
 | UI | Tailwind CSS 4, shadcn/ui (new-york-v4 primitives on Radix), lucide-react |
-| Data / auth | Supabase (`@supabase/ssr`, `@supabase/supabase-js`) — client helpers only in Phase 1 |
+| Data / auth | Supabase Postgres + Auth (`@supabase/ssr`), Microsoft Entra ID sign-in, Supabase CLI for local dev |
 | AI | Anthropic Claude API (`@anthropic-ai/sdk`) — server-only client factory, no calls in Phase 1 |
 | Validation | Zod 4 |
-| Tests | Vitest (unit), Playwright (end-to-end) |
+| Tests | Vitest (unit), pgTAP (database), Playwright (end-to-end, demo and signed-in) |
 
 ## Requirements
 
 - Node.js 22 LTS (or newer) and npm 10
-- No accounts or credentials are needed to run Phase 1
+- For sign-in and data: Docker (local Supabase stack), or a hosted Supabase project
+- Without Supabase the app still runs, in **demo mode** (no sign-in, demo data only)
 
 ## Getting started
 
@@ -37,13 +39,36 @@ npm install
 cp .env.example .env.local
 ```
 
-All variables in `.env.local` are optional in Phase 1. Leave them empty to run in "not configured" mode.
+All variables are optional. Leave the Supabase values empty to run in demo mode.
 
 ```bash
 npm run dev
 ```
 
 Open http://localhost:3000 — it redirects to `/dashboard`.
+
+### Local database and sign-in
+
+```bash
+npm run db:start
+```
+
+This starts a local Supabase stack in Docker, applies `supabase/migrations/` and loads
+`supabase/seed.sql` (fictional organizations and users). Then put the local values in `.env.local`
+(`npx supabase status` prints them):
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from supabase status>
+TALENTSCOPE_DEV_PASSWORD_LOGIN=true
+```
+
+With `TALENTSCOPE_DEV_PASSWORD_LOGIN=true` **and** a Supabase URL on localhost, the sign-in page
+also offers e-mail/password sign-in for the seeded users (`admin@example.com`,
+`recruiter@example.com`, `viewer@example.com`, `other-admin@example.com`; password
+`talentscope-local`). Against a hosted project this option never appears.
+
+`npm run db:reset` re-applies migrations and seed data. `npm run db:stop` stops the stack.
 
 ### Production build
 
@@ -65,6 +90,10 @@ npm start
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript) |
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright smoke tests (desktop + mobile) against a production build — run `npm run build` first; first time: `npx playwright install chromium` |
+| `npm run db:start` / `db:reset` / `db:stop` | Local Supabase stack (Docker): start, re-apply migrations + seed, stop |
+| `npm run test:db` | pgTAP database tests (RLS isolation, roles, pipeline guard, invitations) against the local stack; needs `pg_prove` (`apt install libtap-parser-sourcehandler-pgtap-perl`) |
+| `npm run db:types` | Regenerates `src/types/database.ts` from the local database |
+| `npm run build:e2e-auth` / `test:e2e:auth` | Builds against the local stack into `.next-e2e-auth`, then runs the signed-in Playwright suite (resets the local database) |
 | `npm run check:secrets` | Scans the client bundle (`.next/static`) for server secrets — run after a build |
 | `npm run verify` | typecheck + lint + unit tests + build + secret scan |
 
@@ -77,7 +106,9 @@ See [`.env.example`](.env.example).
 | `NEXT_PUBLIC_WORKSPACE_NAME` | public | 1 | Top-bar workspace name; default "ABN Cleanroom Technology" |
 | `NEXT_PUBLIC_SUPABASE_URL` | public | 2 | Inlined at build time |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | 2 | Browser-safe; data protected by RLS |
-| `SUPABASE_SECRET_KEY` | server | 2+ | Privileged server jobs only; bypasses RLS |
+| `SUPABASE_SECRET_KEY` | server | 5+ | Reserved for privileged background jobs; not used by the app yet. Bypasses RLS |
+| `AUTH_ALLOWED_EMAIL_DOMAINS` | server | 2 | Optional comma-separated allow-list (e.g. the ABN domain), checked after sign-in |
+| `TALENTSCOPE_DEV_PASSWORD_LOGIN` | server | 2 | `true` enables password sign-in, only with a localhost Supabase URL |
 | `ANTHROPIC_API_KEY` | server | 4 | Never exposed to the browser |
 | `ANTHROPIC_MODEL` | server | 4 | Default `claude-opus-5-5` |
 
@@ -85,13 +116,71 @@ Values are validated with Zod (`src/lib/env.ts`). Missing or invalid values neve
 **Settings → Integrations** shows each integration as *Not configured*, *Configured* or *Invalid*.
 "Configured" means credentials are present, not that a connection was tested.
 
+## Authentication and access
+
+- **Sign-in:** Microsoft Entra ID (ABN accounts) through Supabase Auth (OAuth with PKCE,
+  callback `/auth/callback`). Sessions are cookies refreshed by `src/proxy.ts`.
+- **Invite-only access:** signing in creates no access by itself. A person gets a profile (and a
+  role) only from an open invitation for their e-mail address; without one they see
+  *No access yet*. Admins invite, revoke, change roles and deactivate in **Settings → Team**.
+- **Roles:** Admin, Recruiter, Viewer (`src/lib/permissions`). The same matrix is enforced in the
+  database (`private.role_has_permission`); a unit test fails if the two drift apart.
+- **Enforcement in three layers:** the proxy redirects visitors without a session; pages and server
+  actions re-check the session and permission on the server; Postgres row-level security,
+  column grants and triggers enforce organization isolation and roles for every query.
+- **Safeguards in the database:** members cannot change their own role or status, an organization
+  always keeps one active admin, `organization_id` can never be changed, and automated actors
+  cannot move a candidate into a recruiter decision stage (shortlisted, contacted, hired, …).
+  Every change to organizations, profiles, invitations and recruitment data is written to
+  `audit_logs` (column names only, never values).
+- **Retention:** the candidate retention period is **not decided yet**
+  (`organizations.candidate_retention_days` is empty). It must be set before real candidate data
+  is imported.
+
+### Setting up Microsoft sign-in (hosted Supabase project)
+
+Use an EU region for the Supabase project. Then:
+
+1. **Entra ID (Azure portal) → App registrations → New registration**
+   - Supported account types: *Accounts in this organizational directory only* (single tenant).
+   - Redirect URI (Web): `https://<project-ref>.supabase.co/auth/v1/callback`.
+   - Create a client secret. Under *Token configuration*, add the optional `email` claim.
+     Check the current Supabase guide for Azure for any additional claims it requires
+     (it has asked for `xms_edov` to verify e-mail ownership).
+2. **Supabase → Authentication → Sign In / Providers → Azure**: enable, paste the client ID and
+   secret, and set the *Azure Tenant URL* to `https://login.microsoftonline.com/<directory (tenant) id>`
+   so only the ABN directory can sign in.
+3. **Supabase → Authentication → Sign In / Providers → Email**: disable it for hosted projects
+   (password sign-in is for local development only).
+4. **Supabase → Authentication → URL Configuration**: Site URL = the app URL; add
+   `https://<app-host>/auth/callback` to the redirect URLs.
+5. Apply the migrations (`npx supabase link` then `npx supabase db push`). Do **not** load
+   `seed.sql` into a hosted project.
+6. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and optionally
+   `AUTH_ALLOWED_EMAIL_DOMAINS` in the app environment, and build.
+7. **Create the organization and the first admin** once, in the Supabase SQL editor:
+
+   ```sql
+   select private.bootstrap_organization('ABN Cleanroom Technology', '<first admin e-mail>');
+   ```
+
+   The admin then signs in with Microsoft and invites everyone else from Settings → Team.
+   Bootstrap refuses to run when an organization already exists, and only the database owner can
+   call it.
+
+For local testing of Microsoft sign-in, set `"enabled": true` for `auth.external.azure` in
+`supabase/config.jsonc` and provide `SUPABASE_AUTH_EXTERNAL_AZURE_CLIENT_ID`,
+`SUPABASE_AUTH_EXTERNAL_AZURE_SECRET` and `SUPABASE_AUTH_EXTERNAL_AZURE_URL` in the shell that
+runs `npm run db:start` (redirect URI `http://127.0.0.1:54321/auth/v1/callback`).
+
 ## Project structure
 
 ```
 src/
   app/                    Routes (App Router)
-    (app)/                Authenticated-area layout with the app shell
+    (app)/                Signed-in area: auth gate + app shell
       dashboard/ jobs/ candidates/ sourcing/ matching/ pipeline/ analytics/ settings/
+    sign-in/ access-pending/ auth/callback/   Authentication pages and OAuth callback
     layout.tsx            Fonts, metadata, providers
     globals.css           ABN theme tokens (Tailwind/shadcn)
   components/
@@ -102,17 +191,19 @@ src/
   features/               One folder per module: metadata, queries, domain logic, components
     dashboard/ jobs/ candidates/ sourcing/ matching/ crm/ analytics/ settings/
   lib/
-    supabase/             Browser, server and proxy (session refresh) clients
+    auth/                 Session context, server actions, redirect/domain rules
+    supabase/             Browser, server and proxy (session refresh + redirect) clients
     claude/               Server-only Claude client and configuration
     validation/           Zod schemas: jobs, pipeline stages, shared types
     permissions/          Role → permission policy (admin, recruiter, viewer)
     brand/                Palette tokens and contrast helpers (for tests)
     env.ts, env.server.ts Environment validation (public / server-only)
   config/navigation.ts    Sidebar navigation
-  proxy.ts                Next.js proxy (formerly middleware): Supabase session refresh
-supabase/                 migrations/, seed.sql, tests/ (Phase 2)
+  types/database.ts       Generated database types (npm run db:types)
+  proxy.ts                Next.js proxy (formerly middleware): session refresh, sign-in redirect
+supabase/                 config.jsonc, migrations/, seed.sql (fictional, local only), tests/ (pgTAP)
 workflows/n8n/            n8n workflow exports (Phase 6)
-tests/                    unit/, integration/, e2e/
+tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local Supabase)
 .claude/                  Claude Code skills and agents for this project
 ```
 
@@ -122,35 +213,41 @@ tests/                    unit/, integration/, e2e/
 - **Demo data** is fictional, anonymous ("Demo profile 01"), visibly badged and covered by tests.
 - **No secrets in the browser.** Server-only modules use `import "server-only"`; the build is
   scanned with `npm run check:secrets`.
-- **Recruiter control.** `isTransitionAllowed` blocks automated actors from moving matches into
+- **Recruiter control.** `isTransitionAllowed` (app) and a database trigger block automated actors from moving matches into
   decision stages (shortlisted, contacted, hired, …).
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
 
-## Phase 1 — what is done and what is not
+## Phase 2 — what is done and what is not
 
 **Done**
-- Next.js 16 app with TypeScript, Tailwind 4, shadcn/ui, ESLint, Vitest, Playwright
-- ABN-branded shell: collapsible navy sidebar (icon mode on desktop, sheet on mobile), top bar
-  with workspace name, search / notifications / user placeholders
-- Dashboard with active vacancies, candidate profiles, new this week, awaiting review, recent
-  sourcing activity, recent discoveries and vacancy overview (demo data)
-- Empty states for Jobs, Candidates, Sourcing, Matching, Pipeline, Analytics, Settings;
-  Pipeline shows the stage model, Settings shows integration status and the role matrix
-- Zod environment validation; Supabase browser/server/proxy helpers; server-only Claude client
-- Security headers, skip link, focus styles, AA contrast tests, 404 page
+- Supabase CLI setup and two migrations: tenancy and access (organizations, profiles, invitations,
+  audit log, role helpers, bootstrap) and the core recruitment schema from blueprint §5
+  (jobs, requirements, candidates with experience/education/skills and source provenance,
+  job matches with stage history, AI assessments, sourcing runs/results, activities, tasks,
+  consent records). RLS on all 19 tables; composite foreign keys stop cross-organization links.
+- 117 pgTAP tests: isolation for every organization-scoped table, role permissions, column
+  protection, last-admin and self-change protection, pipeline stage guard and history,
+  invitation and bootstrap flow.
+- Microsoft sign-in, sign-out, access-pending page, route protection, optional domain allow-list,
+  open-redirect protection; top bar shows the user, role and organization.
+- Settings → Team: members, roles, (de)activation, invitations (admin), read-only for others.
+- CI job that runs the database tests, checks generated types and runs the signed-in e2e suite.
 
-**Not done (by design, later phases)**
-- Authentication, organizations, roles in the database, migrations, RLS (Phase 2)
-- Job, candidate and pipeline CRUD; activities, tasks; global search (Phase 3)
-- AI job analysis, candidate normalization and matching (Phase 4)
-- Sourcing provider integrations, imports, deduplication (Phase 5)
-- n8n weekly automation and notifications (Phase 6)
-- Analytics, audit logs, retention, GDPR workflows, monitoring, deployment (Phase 7)
+**Not done (later phases)**
+- Jobs, candidates and pipeline screens on the new tables; dashboard on real data (Phase 3).
+- Audit log viewer, retention period and data-subject requests (Phase 7); the retention period
+  itself is still to be decided.
+- Microsoft sign-in has not been tested against the real ABN tenant: that needs the Entra ID app
+  registration and a hosted Supabase project (see above). The flow is covered locally with
+  password sign-in, which uses the same session, profile and invitation logic.
+- Not yet deployed to a test environment.
 
 **Known limitations**
 - Light theme only; no dark mode.
-- The sidebar's collapsed state is stored in a cookie but not read on the server (keeps pages
-  static); the sidebar always starts expanded after a reload.
-- `NEXT_PUBLIC_*` values are inlined at build time; rebuild after changing them.
-- Not yet deployed to a test environment.
+- `NEXT_PUBLIC_*` values are inlined at build time: build with the Supabase values set, and rebuild
+  after changing them. A build without them runs in demo mode.
+- The sidebar always starts expanded after a reload.
+
+**Phase 1 (foundation, merged):** branded app shell, navigation, dashboard with demo data,
+module placeholders, environment validation, security headers, accessibility and contrast tests.
