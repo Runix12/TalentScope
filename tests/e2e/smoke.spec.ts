@@ -53,8 +53,10 @@ test("sidebar navigates to every module", async ({ page, isMobile }) => {
 });
 
 test("module pages explain scope and planned phase", async ({ page }) => {
+  await page.goto("/analytics");
+  await expect(page.getByText("Phase 7 — Analytics & production readiness")).toBeVisible();
   await page.goto("/sourcing");
-  await expect(page.getByText("Phase 5 — Sourcing integrations")).toBeVisible();
+  await expect(page.getByText("Connect a workspace to use this module")).toBeVisible();
   await expect(page.getByText(/no LinkedIn scraping/)).toBeVisible();
 });
 

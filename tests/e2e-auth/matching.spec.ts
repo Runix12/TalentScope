@@ -87,9 +87,12 @@ test("recruiter runs an explainable AI match; the stage is never changed", async
 test("viewer reads match assessments but cannot run them", async ({ page }) => {
   await signIn(page, "viewer@example.com", "/matching");
   await visibleMain(page).getByRole("link", { name: "Demo profile 01" }).first().click();
+  await expect(page).toHaveURL(/\/matching\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: /^Demo profile 01 – / })).toBeVisible();
   const main = visibleMain(page);
-  await expect(main.getByText("60.0 / 100")).toBeVisible();
-  await expect(main.getByRole("button")).toHaveCount(0);
+  // The previous route stays mounted (hidden) inside <main>; only check what is shown.
+  await expect(main.getByText("60.0 / 100").filter({ visible: true })).toBeVisible();
+  await expect(main.getByRole("button").filter({ visible: true })).toHaveCount(0);
 });
 
 test("another organization cannot open a match assessment", async ({ page }) => {

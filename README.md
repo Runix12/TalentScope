@@ -3,12 +3,13 @@
 Recruitment intelligence platform for cleanroom technology and high-tech manufacturing in
 Belgium — internal tool of ABN Cleanroom Technology NV.
 
-> **Status: Phase 4 — AI analysis and matching.** On top of Phase 2 (Microsoft sign-in for ABN
-> accounts, invite-only access, roles, the recruitment schema with row-level security) and
-> Phase 3 (vacancies, candidates with source provenance, pipeline, activities, tasks, GDPR
-> records, dashboard, search): Job Intelligence and explainable, evidence-based matching with
-> recruiter review. Without a Supabase project the app runs in demo mode with
-> clearly labelled **fictional demo data**.
+> **Status: Phase 5 — Authorized sourcing.** Built so far: Microsoft sign-in for ABN accounts
+> with invite-only access and roles, the recruitment schema with row-level security (Phase 2);
+> vacancies, candidates with source provenance, pipeline, activities, tasks, GDPR records,
+> dashboard and search (Phase 3); Job Intelligence and explainable, evidence-based matching with
+> recruiter review (Phase 4); a controlled candidate import with source adapters, deduplication
+> and a run log (Phase 5). Without a Supabase project the app runs in demo mode with clearly
+> labelled **fictional demo data**.
 
 Product specification: [`docs/blueprint.md`](docs/blueprint.md) · Brand: [`docs/brand.md`](docs/brand.md),
 [`docs/design-tokens.md`](docs/design-tokens.md) · Phase 3 plan: [`docs/phase-3-plan.md`](docs/phase-3-plan.md) ·
@@ -224,6 +225,37 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
   decision stages (shortlisted, contacted, hired, …).
 - **Authorized sourcing only.** No scraping code; sourcing is a placeholder until a licensed or
   approved provider is chosen.
+
+## Phase 5 — what is done and what is not
+
+No API data provider is approved yet, so Phase 5 delivers the blueprint's alternative: a
+**controlled import path** built as the first source adapter.
+
+**Done**
+- **Source adapter interface** (`src/lib/sourcing/adapter.ts`): every source turns its own format
+  into normalized profiles plus provenance; a licensed provider's API can be added as another
+  adapter without touching the import engine.
+- **CSV import** (`/sourcing/new`, or "Import candidates" on a vacancy): up to 500 rows / 1 MB,
+  comma or semicolon separated (Belgian Excel), column names in English, Dutch or French.
+  Unrecognised columns (e.g. date of birth) are ignored and never stored; rows with wording about
+  protected characteristics are refused. The recruiter must declare the origin of the file and
+  confirm lawful, permitted recruitment use; both are stored with every profile. LinkedIn exports
+  are deliberately not offered.
+- **Deduplication:** a known source reference or e-mail address links the existing profile (and
+  records the new source); a matching name never merges automatically: the row is logged as
+  *Needs review* and nothing is created.
+- **New profiles** get provenance, an "unverified" skill list, a GDPR record with the privacy
+  notice marked *not sent yet* (art. 14), and a link to the vacancy in stage **Discovered** only.
+- **Run log** (`/sourcing`, run page): status, counts, columns read, origin and a result per row.
+  Status, counts and results are written only by the server; runs cannot be edited or deleted
+  from the browser. The same file for the same vacancy is never imported twice.
+- Tests: pgTAP 187, unit 115, demo e2e 18, signed-in e2e 27.
+
+**Not done / needs a decision**
+- An API provider (LinkedIn integration or a data provider) needs licences, a vendor assessment
+  and a contract first; then it becomes a new adapter.
+- Imports run inside the request (max 500 rows); background jobs come with n8n (Phase 6).
+- Undoing a whole import (source-level deletion) and merging duplicates are manual for now.
 
 ## Phase 4 — what is done and what is not
 

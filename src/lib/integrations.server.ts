@@ -13,7 +13,8 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
       id: "sourcing",
       name: "Authorized sourcing providers",
       state: "not_configured",
-      detail: "No provider selected or approved. Only official APIs, licensed providers or controlled imports will be added (Phase 5).",
+      detail:
+        "Controlled CSV import is available (Sourcing). No API provider is approved yet: LinkedIn only via an approved integration, data providers after a vendor assessment and contract.",
       phase: 5,
     },
     {

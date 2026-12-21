@@ -48,6 +48,9 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const [job, analysis] = await Promise.all([getJob(id), getLatestJobAnalysis(id)]);
   if (!job) notFound();
   const canWrite = hasPermission(auth.profile.role, "jobs:write");
+  const canImport =
+    hasPermission(auth.profile.role, "sourcing:run") &&
+    hasPermission(auth.profile.role, "candidates:write");
 
   return (
     <>
@@ -138,12 +141,19 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
                 )}
               </dd>
             </dl>
-            <Link
-              href={`/pipeline/${job.id}`}
-              className="mt-4 inline-block text-sm text-abn-teal-text hover:underline"
-            >
-              Open candidate pipeline
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <Link href={`/pipeline/${job.id}`} className="text-abn-teal-text hover:underline">
+                Open candidate pipeline
+              </Link>
+              {canImport && job.status !== "closed" ? (
+                <Link
+                  href={`/sourcing/new?job=${job.id}`}
+                  className="text-abn-teal-text hover:underline"
+                >
+                  Import candidates
+                </Link>
+              ) : null}
+            </div>
           </CardContent>
         </Card>
 
