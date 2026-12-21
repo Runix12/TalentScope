@@ -28,7 +28,11 @@ export function Field({
     <div className={cn("space-y-1.5", className)}>
       <Label htmlFor={id}>
         {label}
-        {required ? <span className="text-destructive" aria-hidden="true">*</span> : null}
+        {required ? (
+          <span className="text-destructive" aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </Label>
       {children}
       {hint && !error ? (
@@ -45,10 +49,11 @@ export function Field({
   );
 }
 
-export function fieldProps(id: string, error?: string, hint?: string) {
+/** Props for a control inside <Field>. `name` defaults to `id`; pass it when ids must be unique per page. */
+export function fieldProps(id: string, error?: string, hint?: string, name: string = id) {
   return {
     id,
-    name: id,
+    name,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${id}-error` : hint ? `${id}-hint` : undefined,
   } as const;

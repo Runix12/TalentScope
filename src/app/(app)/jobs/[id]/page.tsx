@@ -28,7 +28,12 @@ import {
 
 export const metadata: Metadata = { title: "Vacancy" };
 
-const STATUS_ACTION_LABELS = { draft: "Back to draft", open: "Open", paused: "Pause", closed: "Close" } as const;
+const STATUS_ACTION_LABELS = {
+  draft: "Back to draft",
+  open: "Open",
+  paused: "Pause",
+  closed: "Close",
+} as const;
 
 function Unknown() {
   return <span className="text-muted-foreground">Unknown</span>;
@@ -44,7 +49,10 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/jobs" className="inline-flex items-center gap-1 text-sm text-abn-teal-text hover:underline">
+      <Link
+        href="/jobs"
+        className="inline-flex items-center gap-1 text-sm text-abn-teal-text hover:underline"
+      >
         <ArrowLeft aria-hidden="true" className="size-4" />
         All vacancies
       </Link>
@@ -56,7 +64,12 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           canWrite ? (
             <div className="flex flex-wrap gap-2">
               {JOB_STATUS_TRANSITIONS[job.status].map((to) => (
-                <ActionForm key={to} action={changeJobStatus} label={`${STATUS_ACTION_LABELS[to]} vacancy`} className="space-y-1">
+                <ActionForm
+                  key={to}
+                  action={changeJobStatus}
+                  label={`${STATUS_ACTION_LABELS[to]} vacancy`}
+                  className="space-y-1"
+                >
                   <input type="hidden" name="id" value={job.id} />
                   <input type="hidden" name="status" value={to} />
                   <Button type="submit" size="sm" variant={to === "open" ? "default" : "outline"}>
@@ -89,12 +102,24 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               <dt className="text-muted-foreground">Location</dt>
               <dd>{job.location ?? <Unknown />}</dd>
               <dt className="text-muted-foreground">Languages</dt>
-              <dd>{job.languages.length ? job.languages.map((l) => LANGUAGE_LABELS[l]).join(", ") : <Unknown />}</dd>
+              <dd>
+                {job.languages.length ? (
+                  job.languages.map((l) => LANGUAGE_LABELS[l]).join(", ")
+                ) : (
+                  <Unknown />
+                )}
+              </dd>
               <dt className="text-muted-foreground">Recruiter</dt>
               <dd>{job.ownerName ?? <span className="text-muted-foreground">Unassigned</span>}</dd>
               <dt className="text-muted-foreground">Created</dt>
               <dd>{formatDate(job.createdAt)}</dd>
             </dl>
+            <Link
+              href={`/pipeline/${job.id}`}
+              className="mt-4 inline-block text-sm text-abn-teal-text hover:underline"
+            >
+              Open candidate pipeline
+            </Link>
           </CardContent>
         </Card>
 
@@ -102,7 +127,8 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           <CardHeader>
             <CardHeading>Requirements</CardHeading>
             <CardDescription>
-              Must-have and nice-to-have criteria. A recruiter reviews them before they are used for sourcing or matching.
+              Must-have and nice-to-have criteria. A recruiter reviews them before they are used for
+              sourcing or matching.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -111,16 +137,27 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
             ) : (
               <ul className="divide-y rounded-md border" aria-label="Requirements">
                 {job.requirements.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                  <li
+                    key={r.id}
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
+                  >
                     <span className="flex min-w-0 items-center gap-2">
-                      <Badge variant={r.requirementType === "must" ? "default" : "secondary"} className="font-normal">
+                      <Badge
+                        variant={r.requirementType === "must" ? "default" : "secondary"}
+                        className="font-normal"
+                      >
                         {REQUIREMENT_TYPE_LABELS[r.requirementType]}
                       </Badge>
                       <span className="min-w-0">{r.criterion}</span>
-                      {r.weight !== null ? <span className="text-xs text-muted-foreground">weight {r.weight}</span> : null}
+                      {r.weight !== null ? (
+                        <span className="text-xs text-muted-foreground">weight {r.weight}</span>
+                      ) : null}
                     </span>
                     {canWrite ? (
-                      <ActionForm action={removeRequirement} label={`Remove requirement ${r.criterion}`}>
+                      <ActionForm
+                        action={removeRequirement}
+                        label={`Remove requirement ${r.criterion}`}
+                      >
                         <input type="hidden" name="id" value={r.id} />
                         <input type="hidden" name="jobId" value={job.id} />
                         <Button type="submit" size="sm" variant="ghost">
