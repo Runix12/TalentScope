@@ -30,6 +30,9 @@ export interface JobDetail extends JobListItem {
   ownerId: string | null;
   createdAt: string;
   requirements: JobRequirement[];
+  sourcingKeywords: string[];
+  sourcingApprovedAt: string | null;
+  sourcingApprovedBy: string | null;
 }
 
 const LIST_COLUMNS =
@@ -66,10 +69,16 @@ export function likePattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
-export async function listJobs(filters: { status?: JobStatus; q?: string } = {}): Promise<JobListItem[]> {
+export async function listJobs(
+  filters: { status?: JobStatus; q?: string } = {},
+): Promise<JobListItem[]> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
-  let query = supabase.from("jobs").select(LIST_COLUMNS).order("updated_at", { ascending: false }).limit(200);
+  let query = supabase
+    .from("jobs")
+    .select(LIST_COLUMNS)
+    .order("updated_at", { ascending: false })
+    .limit(200);
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.q) query = query.ilike("title", likePattern(filters.q));
   const { data, error } = await query.overrideTypes<ListRow[], { merge: false }>();
@@ -83,7 +92,7 @@ export async function getJob(id: string): Promise<JobDetail | null> {
   const { data, error } = await supabase
     .from("jobs")
     .select(
-      `${LIST_COLUMNS}, department, description, languages, owner_id, created_at, job_requirements(id, criterion, requirement_type, weight, sort_order)`,
+      `${LIST_COLUMNS}, department, description, languages, owner_id, created_at, sourcing_keywords, sourcing_profile_approved_at, approver:profiles!jobs_sourcing_profile_approved_by_fkey(full_name, email), job_requirements(id, criterion, requirement_type, weight, sort_order)`,
     )
     .eq("id", id)
     .maybeSingle()
@@ -94,7 +103,16 @@ export async function getJob(id: string): Promise<JobDetail | null> {
           languages: string[];
           owner_id: string | null;
           created_at: string;
-          job_requirements: { id: string; criterion: string; requirement_type: RequirementType; weight: number | null; sort_order: number }[];
+          sourcing_keywords: string[];
+          sourcing_profile_approved_at: string | null;
+          approver: { full_name: string | null; email: string } | null;
+          job_requirements: {
+            id: string;
+            criterion: string;
+            requirement_type: RequirementType;
+            weight: number | null;
+            sort_order: number;
+          }[];
         })
       | null,
       { merge: false }
@@ -108,9 +126,17 @@ export async function getJob(id: string): Promise<JobDetail | null> {
     languages: data.languages as Language[],
     ownerId: data.owner_id,
     createdAt: data.created_at,
+    sourcingKeywords: data.sourcing_keywords,
+    sourcingApprovedAt: data.sourcing_profile_approved_at,
+    sourcingApprovedBy: data.approver ? (data.approver.full_name ?? data.approver.email) : null,
     requirements: [...data.job_requirements]
       .sort((a, b) => a.sort_order - b.sort_order || a.criterion.localeCompare(b.criterion))
-      .map((r) => ({ id: r.id, criterion: r.criterion, requirementType: r.requirement_type, weight: r.weight })),
+      .map((r) => ({
+        id: r.id,
+        criterion: r.criterion,
+        requirementType: r.requirement_type,
+        weight: r.weight,
+      })),
   };
 }
 

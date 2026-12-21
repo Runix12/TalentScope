@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { JobIntelligenceCard } from "@/features/job-intelligence/components/job-intelligence-card";
+import { getLatestJobAnalysis, isAiAvailable } from "@/features/job-intelligence/queries.server";
 import { changeJobStatus, removeRequirement } from "@/features/jobs/actions";
 import { JobStatusBadge } from "@/features/jobs/components/job-status-badge";
 import { RequirementForm } from "@/features/jobs/components/requirement-form";
@@ -43,7 +45,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const auth = await getAuthContext();
   if (auth.status !== "member" || !uuidSchema.safeParse(id).success) notFound();
-  const job = await getJob(id);
+  const [job, analysis] = await Promise.all([getJob(id), getLatestJobAnalysis(id)]);
   if (!job) notFound();
   const canWrite = hasPermission(auth.profile.role, "jobs:write");
 
@@ -113,6 +115,28 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               <dd>{job.ownerName ?? <span className="text-muted-foreground">Unassigned</span>}</dd>
               <dt className="text-muted-foreground">Created</dt>
               <dd>{formatDate(job.createdAt)}</dd>
+              <dt className="text-muted-foreground">Sourcing terms</dt>
+              <dd>
+                {job.sourcingKeywords.length ? (
+                  <>
+                    <span className="flex flex-wrap gap-1" aria-label="Approved sourcing keywords">
+                      {job.sourcingKeywords.map((k) => (
+                        <Badge key={k} variant="secondary" className="font-normal">
+                          {k}
+                        </Badge>
+                      ))}
+                    </span>
+                    {job.sourcingApprovedAt ? (
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        Approved {formatDate(job.sourcingApprovedAt)}
+                        {job.sourcingApprovedBy ? ` by ${job.sourcingApprovedBy}` : ""}
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">None approved</span>
+                )}
+              </dd>
             </dl>
             <Link
               href={`/pipeline/${job.id}`}
@@ -173,6 +197,16 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           </CardContent>
         </Card>
       </div>
+
+      <JobIntelligenceCard
+        jobId={job.id}
+        canWrite={canWrite}
+        aiAvailable={isAiAvailable()}
+        descriptionLength={job.description?.trim().length ?? 0}
+        stored={analysis}
+        existingCriteria={job.requirements.map((r) => r.criterion)}
+        sourcingKeywords={job.sourcingKeywords}
+      />
 
       {job.description ? (
         <Card>

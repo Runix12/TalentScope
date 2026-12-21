@@ -1,5 +1,7 @@
+import { z } from "zod";
+
 import { findSensitiveTerms, quoteOccursIn } from "@/lib/ai/evidence";
-import type { JobAnalysis, RequirementCategory } from "@/lib/ai/schemas";
+import { jobAnalysisSchema, type JobAnalysis, type RequirementCategory } from "@/lib/ai/schemas";
 import type { Language } from "@/lib/validation/common";
 
 /**
@@ -95,4 +97,42 @@ export function verifyJobAnalysis(output: JobAnalysis, vacancyText: string): Ver
     travel: travelOk ? output.travel : { level: "unknown", evidence: null },
     unknowns: cleanTerms(output.unknowns, 240),
   };
+}
+
+/** Shape of a stored (verified) job analysis; validated again when read back. */
+export const verifiedJobAnalysisSchema = z.object({
+  standardizedTitle: z.string(),
+  functionGroup: jobAnalysisSchema.shape.functionGroup,
+  seniority: jobAnalysisSchema.shape.seniority,
+  seniorityEvidence: z.string().nullable(),
+  requirements: z.array(
+    jobAnalysisSchema.shape.requirements.element.extend({ supported: z.boolean() }),
+  ),
+  removedSensitive: z.array(z.string()),
+  titleVariants: jobAnalysisSchema.shape.titleVariants,
+  industryTerms: z.array(z.string()),
+  adjacentSectors: z.array(z.string()),
+  languages: jobAnalysisSchema.shape.languages,
+  travel: jobAnalysisSchema.shape.travel,
+  unknowns: z.array(z.string()),
+});
+
+/** Every term a recruiter can approve as a sourcing keyword, deduplicated. */
+export function sourcingTermsOf(analysis: VerifiedJobAnalysis): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const term of [
+    analysis.standardizedTitle,
+    ...analysis.titleVariants.nl,
+    ...analysis.titleVariants.fr,
+    ...analysis.titleVariants.en,
+    ...analysis.industryTerms,
+    ...analysis.adjacentSectors,
+  ]) {
+    const key = term.toLowerCase();
+    if (!term || seen.has(key)) continue;
+    seen.add(key);
+    out.push(term);
+  }
+  return out;
 }
