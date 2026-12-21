@@ -10,11 +10,13 @@ export function ListFilters({
   q,
   placeholder,
   children,
+  submitLabel = "Filter",
 }: {
   label: string;
   q?: string;
   placeholder: string;
   children?: ReactNode;
+  submitLabel?: string;
 }) {
   return (
     <form role="search" aria-label={label} className="flex flex-wrap items-end gap-2">
@@ -22,12 +24,23 @@ export function ListFilters({
         <label htmlFor="q" className="sr-only">
           Search
         </label>
-        <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input id="q" name="q" type="search" defaultValue={q} placeholder={placeholder} className="bg-white pl-9" />
+        <Search
+          aria-hidden="true"
+          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          key={q}
+          id="q"
+          name="q"
+          type="search"
+          defaultValue={q}
+          placeholder={placeholder}
+          className="bg-white pl-9"
+        />
       </div>
       {children}
       <Button type="submit" variant="outline">
-        Filter
+        {submitLabel}
       </Button>
     </form>
   );

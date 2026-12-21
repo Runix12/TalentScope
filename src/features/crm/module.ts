@@ -6,7 +6,8 @@ export const pipelineModule: ModuleDefinition = {
   href: "/pipeline",
   summary: "Recruitment stages per candidate–vacancy match, with notes and tasks.",
   plannedPhase: 3,
-  plannedPhaseLabel: "Phase 3 — Recruitment CRM",
+  plannedPhaseLabel: "Available — needs a connected workspace",
+  placeholderTitle: "Connect a workspace to use this module",
   capabilities: [
     "Stages from Discovered to Hired, tracked per vacancy",
     "Ownership, notes, structured activities and follow-up tasks",

@@ -1,5 +1,7 @@
 "use client";
 
+import Form from "next/form";
+import Link from "next/link";
 import { Bell, Building2, LogOut, Search, UserRound } from "lucide-react";
 
 import type { ShellUser } from "@/components/layout/app-shell";
@@ -28,42 +30,45 @@ export function TopBar({ workspaceName, user }: { workspaceName: string; user: S
       <div className="flex min-w-0 items-center gap-2">
         <span className="sr-only">Workspace:</span>
         <Building2 aria-hidden="true" className="hidden size-4 text-abn-teal-text sm:block" />
-        <span className="truncate font-heading text-sm font-semibold text-abn-navy">{workspaceName}</span>
+        <span className="truncate font-heading text-sm font-semibold text-abn-navy">
+          {workspaceName}
+        </span>
       </div>
 
-      <form
+      <Form
         role="search"
+        action="/search"
         className="relative mx-auto hidden w-full max-w-md md:block"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={user ? undefined : (event) => event.preventDefault()}
       >
         <label htmlFor="global-search" className="sr-only">
-          Search candidates, jobs and activities (available from Phase 3)
+          {user ? "Search candidates, vacancies and activities" : "Search (sign in to use)"}
         </label>
-        <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          aria-hidden="true"
+          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
         <Input
           id="global-search"
+          name="q"
           type="search"
-          placeholder="Search candidates, jobs… (from Phase 3)"
-          disabled
+          maxLength={100}
+          placeholder={
+            user ? "Search candidates, vacancies, notes…" : "Search needs a connected workspace"
+          }
+          disabled={!user}
           className="h-9 bg-muted pl-9"
         />
-      </form>
+      </Form>
 
       <div className="ml-auto flex items-center gap-1 md:ml-0">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-abn-navy md:hidden"
-              aria-label="Search (available from Phase 3)"
-              aria-disabled="true"
-            >
+        {user ? (
+          <Button asChild variant="ghost" size="icon" className="text-abn-navy md:hidden">
+            <Link href="/search" aria-label="Search">
               <Search aria-hidden="true" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Search is available from Phase 3</TooltipContent>
-        </Tooltip>
+            </Link>
+          </Button>
+        ) : null}
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -96,7 +101,9 @@ export function TopBar({ workspaceName, user }: { workspaceName: string; user: S
               <>
                 <DropdownMenuLabel className="space-y-0.5">
                   <span className="block truncate text-sm">{user.name}</span>
-                  <span className="block truncate text-xs font-light text-muted-foreground">{user.email}</span>
+                  <span className="block truncate text-xs font-light text-muted-foreground">
+                    {user.email}
+                  </span>
                   <span className="block text-xs font-light text-abn-teal-text">
                     {user.roleLabel} · {user.organizationName}
                   </span>

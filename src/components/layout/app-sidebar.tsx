@@ -84,7 +84,7 @@ export function AppSidebar() {
       <SidebarFooter className="pb-4">
         <NavList items={SECONDARY_NAV} pathname={pathname} />
         <p className="px-2 text-xs font-light text-abn-pale-teal group-data-[collapsible=icon]:hidden">
-          Phase 2 · Auth &amp; database
+          Phase 3 · Recruitment CRM
         </p>
       </SidebarFooter>
       <SidebarRail />
