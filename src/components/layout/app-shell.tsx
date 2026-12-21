@@ -16,12 +16,6 @@ export interface ShellUser {
 export function AppShell({ children, user }: { children: ReactNode; user: ShellUser | null }) {
   return (
     <SidebarProvider>
-      <a
-        href="#main-content"
-        className="sr-only z-50 rounded-md bg-white px-3 py-2 text-sm text-abn-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
-      >
-        Skip to content
-      </a>
       <AppSidebar />
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
         <TopBar workspaceName={user?.organizationName ?? getWorkspaceName()} user={user} />

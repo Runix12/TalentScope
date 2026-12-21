@@ -29,13 +29,13 @@ insert into public.invitations (organization_id, email, role) values
   (:'org_b', 'pgtap-recruiter-b@example.test', 'recruiter');
 
 -- Creating the auth users fires on_auth_user_created, which turns the invitations into profiles.
-insert into auth.users (id, aud, role, email, raw_user_meta_data) values
-  (:'admin_a', 'authenticated', 'authenticated', 'pgtap-admin-a@example.test', '{"full_name":"Admin A"}'),
-  (:'admin_a2', 'authenticated', 'authenticated', 'pgtap-admin-a2@example.test', '{"full_name":"Second Admin A"}'),
-  (:'recruiter_a', 'authenticated', 'authenticated', 'pgtap-recruiter-a@example.test', '{"full_name":"Recruiter A"}'),
-  (:'viewer_a', 'authenticated', 'authenticated', 'pgtap-viewer-a@example.test', '{"full_name":"Viewer A"}'),
-  (:'admin_b', 'authenticated', 'authenticated', 'pgtap-admin-b@example.test', '{"full_name":"Admin B"}'),
-  (:'recruiter_b', 'authenticated', 'authenticated', 'pgtap-recruiter-b@example.test', '{"full_name":"Recruiter B"}');
+insert into auth.users (id, aud, role, email, raw_user_meta_data, email_confirmed_at) values
+  (:'admin_a', 'authenticated', 'authenticated', 'pgtap-admin-a@example.test', '{"full_name":"Admin A"}', now()),
+  (:'admin_a2', 'authenticated', 'authenticated', 'pgtap-admin-a2@example.test', '{"full_name":"Second Admin A"}', now()),
+  (:'recruiter_a', 'authenticated', 'authenticated', 'pgtap-recruiter-a@example.test', '{"full_name":"Recruiter A"}', now()),
+  (:'viewer_a', 'authenticated', 'authenticated', 'pgtap-viewer-a@example.test', '{"full_name":"Viewer A"}', now()),
+  (:'admin_b', 'authenticated', 'authenticated', 'pgtap-admin-b@example.test', '{"full_name":"Admin B"}', now()),
+  (:'recruiter_b', 'authenticated', 'authenticated', 'pgtap-recruiter-b@example.test', '{"full_name":"Recruiter B"}', now());
 
 -- One row per recruitment table for each organization.
 insert into public.jobs (id, organization_id, title, function_group) values

@@ -60,8 +60,9 @@ test("module pages explain scope and planned phase", async ({ page }) => {
 
 test("settings shows integrations as not configured without credentials", async ({ page }) => {
   await page.goto("/settings");
-  await expect(page.getByText("Supabase (database & auth)")).toBeVisible();
-  await expect(page.getByText("Not configured").first()).toBeVisible();
+  // Filter to visible matches: a previously shown route can stay in the DOM, hidden.
+  await expect(page.getByText("Supabase (database & auth)").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Not configured").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("layout has no horizontal overflow", async ({ page }) => {
@@ -90,6 +91,8 @@ test("unknown routes return 404", async ({ page }) => {
 test("keyboard users can skip to the main content", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard navigation is checked on desktop");
   await page.goto("/dashboard");
+  // Keys pressed within milliseconds of load (before hydration) can be swallowed; real users are slower.
+  await page.waitForLoadState("networkidle");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();

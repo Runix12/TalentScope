@@ -226,9 +226,9 @@ tests/                    unit/, e2e/ (demo mode), e2e-auth/ (signed-in, local S
   (jobs, requirements, candidates with experience/education/skills and source provenance,
   job matches with stage history, AI assessments, sourcing runs/results, activities, tasks,
   consent records). RLS on all 19 tables; composite foreign keys stop cross-organization links.
-- 117 pgTAP tests: isolation for every organization-scoped table, role permissions, column
+- 119 pgTAP tests: isolation for every organization-scoped table, role permissions, column
   protection, last-admin and self-change protection, pipeline stage guard and history,
-  invitation and bootstrap flow.
+  invitation and bootstrap flow, verified-e-mail requirement.
 - Microsoft sign-in, sign-out, access-pending page, route protection, optional domain allow-list,
   open-redirect protection; top bar shows the user, role and organization.
 - Settings → Team: members, roles, (de)activation, invitations (admin), read-only for others.

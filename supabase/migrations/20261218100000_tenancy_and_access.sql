@@ -290,6 +290,13 @@ begin
     return (select organization_id from public.profiles where id = user_id);
   end if;
 
+  -- Invitations are matched by e-mail, so the address must be verified (Microsoft
+  -- sign-in and confirmed e-mail sign-ups set email_confirmed_at). Otherwise anyone
+  -- could register an invited address they do not own.
+  if not exists (select 1 from auth.users u where u.id = user_id and u.email_confirmed_at is not null) then
+    return null;
+  end if;
+
   select * into invite
   from public.invitations i
   -- Explicit operator: with search_path = '' a bare "=" would fall back to
@@ -335,6 +342,13 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function private.handle_auth_user();
+
+-- An e-mail confirmed after sign-up can still pick up its invitation.
+create trigger on_auth_user_email_confirmed
+  after update of email_confirmed_at on auth.users
+  for each row
+  when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+  execute function private.handle_auth_user();
 
 -- Lets a signed-in user without a profile retry (e.g. invited after first sign-in).
 create or replace function public.claim_invitation()

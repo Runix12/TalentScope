@@ -6,6 +6,7 @@ import { cache } from "react";
 
 import { ACCESS_PENDING_PATH, SIGN_IN_PATH } from "@/lib/auth/rules";
 import { hasPermission, type Permission, type Role } from "@/lib/permissions";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface SessionUser {
@@ -36,7 +37,9 @@ export type AuthContext =
   | { status: "member"; user: SessionUser; profile: MemberProfile };
 
 export const getAuthContext = cache(async (): Promise<AuthContext> => {
-  // Authentication is always request-time; this also lets the Supabase client read the clock.
+  // Demo mode (no Supabase) stays fully static.
+  if (!isSupabaseConfigured()) return { status: "demo" };
+  // Authentication is request-time; this also lets the Supabase client read the clock.
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "demo" };

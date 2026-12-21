@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 
 import { AppShell, type ShellUser } from "@/components/layout/app-shell";
+import { SkipLink } from "@/components/layout/skip-link";
 import { requireMember } from "@/lib/auth/session.server";
 import { ROLE_LABELS } from "@/lib/permissions";
 
@@ -32,8 +33,12 @@ function ShellLoading() {
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<ShellLoading />}>
-      <AuthenticatedShell>{children}</AuthenticatedShell>
-    </Suspense>
+    <>
+      {/* Outside the Suspense boundary so it is in the first HTML and always the first Tab stop. */}
+      <SkipLink />
+      <Suspense fallback={<ShellLoading />}>
+        <AuthenticatedShell>{children}</AuthenticatedShell>
+      </Suspense>
+    </>
   );
 }
