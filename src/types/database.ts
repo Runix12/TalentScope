@@ -990,6 +990,7 @@ export type Database = {
           organization_id: string;
           reason: string | null;
           result_status: string;
+          row_number: number | null;
           sourcing_run_id: string;
         };
         ComputedFields: never;
@@ -1000,6 +1001,7 @@ export type Database = {
           organization_id: string;
           reason?: string | null;
           result_status: string;
+          row_number?: number | null;
           sourcing_run_id: string;
         };
         Update: {
@@ -1009,6 +1011,7 @@ export type Database = {
           organization_id?: string;
           reason?: string | null;
           result_status?: string;
+          row_number?: number | null;
           sourcing_run_id?: string;
         };
         Relationships: [

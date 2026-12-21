@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { IMPORT_ORIGINS } from "@/lib/sourcing/adapter";
 import { languageSchema, regionSchema, uuidSchema } from "@/lib/validation/common";
 
 /**
@@ -25,7 +26,11 @@ export const MANUAL_ORIGIN_LABELS: Record<ManualOrigin, string> = {
 
 /** Human-readable label for any provider value, including future source adapters. */
 export function providerLabel(provider: string): string {
-  return (MANUAL_ORIGIN_LABELS as Record<string, string>)[provider] ?? provider.replace(/_/g, " ");
+  return (
+    (MANUAL_ORIGIN_LABELS as Record<string, string>)[provider] ??
+    (IMPORT_ORIGINS as Record<string, string>)[provider] ??
+    provider.replace(/_/g, " ")
+  );
 }
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
