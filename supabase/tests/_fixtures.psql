@@ -59,8 +59,8 @@ insert into public.job_matches (id, organization_id, job_id, candidate_id) value
 insert into public.job_matches (organization_id, job_id, candidate_id) values
   (:'org_b', :'job_b', :'cand_b');
 insert into public.ai_assessments (organization_id, entity_type, entity_id, assessment_type, model, prompt_version, schema_version, output) values
-  (:'org_a', 'candidate', :'cand_a', 'profile', 'test-model', 'p1', 's1', '{}'),
-  (:'org_b', 'candidate', :'cand_b', 'profile', 'test-model', 'p1', 's1', '{}');
+  (:'org_a', 'candidate', :'cand_a', 'candidate_profile', 'test-model', 'p1', 's1', '{}'),
+  (:'org_b', 'candidate', :'cand_b', 'candidate_profile', 'test-model', 'p1', 's1', '{}');
 insert into public.sourcing_runs (id, organization_id, job_id, source) values
   (:'run_a', :'org_a', :'job_a', 'manual_upload');
 insert into public.sourcing_runs (organization_id, job_id, source) values (:'org_b', :'job_b', 'manual_upload');

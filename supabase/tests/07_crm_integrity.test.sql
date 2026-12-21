@@ -41,9 +41,8 @@ select lives_ok($$update public.tasks set status = 'done' where description = 'S
   'recruiter can complete a task');
 
 -- Job match review attribution -----------------------------------------------------
-update public.job_matches set stage = 'to_review', reviewed_by = :'admin_a', reviewed_at = '2020-01-01' where id = :'match_a';
-select ok((select reviewed_by is distinct from :'admin_a'::uuid from public.job_matches where id = :'match_a'),
-  'clients cannot set the reviewer themselves');
+select throws_ok(format($$update public.job_matches set reviewed_by = %L, reviewed_at = '2020-01-01' where id = %L$$, :'admin_a', :'match_a'),
+  '42501', null, 'clients cannot set the reviewer themselves');
 update public.job_matches set stage = 'shortlisted' where id = :'match_a';
 select is((select reviewed_by from public.job_matches where id = :'match_a'), :'recruiter_a'::uuid,
   'moving out of review records the recruiter as reviewer');

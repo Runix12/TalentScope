@@ -100,6 +100,7 @@ export type Database = {
           entity_id: string;
           entity_type: string;
           id: string;
+          input_hash: string | null;
           model: string;
           organization_id: string;
           output: NonNullable<Json>;
@@ -114,6 +115,7 @@ export type Database = {
           entity_id: string;
           entity_type: string;
           id?: string;
+          input_hash?: string | null;
           model: string;
           organization_id: string;
           output: NonNullable<Json>;
@@ -127,6 +129,7 @@ export type Database = {
           entity_id?: string;
           entity_type?: string;
           id?: string;
+          input_hash?: string | null;
           model?: string;
           organization_id?: string;
           output?: NonNullable<Json>;
@@ -833,6 +836,9 @@ export type Database = {
           organization_id: string;
           owner_id: string | null;
           region: string | null;
+          sourcing_keywords: string[];
+          sourcing_profile_approved_at: string | null;
+          sourcing_profile_approved_by: string | null;
           status: Database["public"]["Enums"]["job_status"];
           title: string;
           updated_at: string;
@@ -851,6 +857,9 @@ export type Database = {
           organization_id?: string;
           owner_id?: string | null;
           region?: string | null;
+          sourcing_keywords?: string[];
+          sourcing_profile_approved_at?: string | null;
+          sourcing_profile_approved_by?: string | null;
           status?: Database["public"]["Enums"]["job_status"];
           title: string;
           updated_at?: string;
@@ -868,6 +877,9 @@ export type Database = {
           organization_id?: string;
           owner_id?: string | null;
           region?: string | null;
+          sourcing_keywords?: string[];
+          sourcing_profile_approved_at?: string | null;
+          sourcing_profile_approved_by?: string | null;
           status?: Database["public"]["Enums"]["job_status"];
           title?: string;
           updated_at?: string;
@@ -890,6 +902,13 @@ export type Database = {
           {
             foreignKeyName: "jobs_owner_id_fkey";
             columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jobs_sourcing_profile_approved_by_fkey";
+            columns: ["sourcing_profile_approved_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];

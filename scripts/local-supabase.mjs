@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 
 /**
- * Reads the URL and publishable key of the LOCAL Supabase stack (`supabase start`).
+ * Reads the URL, publishable key and secret key of the LOCAL Supabase stack (`supabase start`).
  * These are local development values, never committed and never a hosted project.
  */
 export function localSupabaseEnv() {
@@ -13,12 +13,15 @@ export function localSupabaseEnv() {
   const status = JSON.parse(out.slice(out.indexOf("{")));
   const url = status.API_URL;
   const key = status.PUBLISHABLE_KEY ?? status.ANON_KEY;
-  if (!url || !key) throw new Error("Local Supabase is not running. Start it with `npm run db:start`.");
+  const secret = status.SECRET_KEY ?? status.SERVICE_ROLE_KEY;
+  if (!url || !key || !secret) throw new Error("Local Supabase is not running. Start it with `npm run db:start`.");
   if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) throw new Error(`Refusing non-local Supabase URL ${url}`);
   return {
     NEXT_PUBLIC_SUPABASE_URL: url,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
+    SUPABASE_SECRET_KEY: secret,
     TALENTSCOPE_DEV_PASSWORD_LOGIN: "true",
+    TALENTSCOPE_AI_PROVIDER: "fixture",
     NEXT_DIST_DIR: ".next-e2e-auth",
   };
 }
