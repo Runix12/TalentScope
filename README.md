@@ -167,8 +167,9 @@ Use an EU region for the Supabase project. Then:
    (password sign-in is for local development only).
 4. **Supabase → Authentication → URL Configuration**: Site URL = the app URL; add
    `https://<app-host>/auth/callback` to the redirect URLs.
-5. Apply the migrations (`npx supabase link` then `npx supabase db push`). Do **not** load
-   `seed.sql` into a hosted project.
+5. Apply the migrations: run the **Database migrations** workflow in GitHub Actions (preview
+   first, then apply), or from a trusted machine `npx supabase link --project-ref <ref>` then
+   `npx supabase db push --remote`. Do **not** load `seed.sql` into a hosted project.
 6. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and optionally
    `AUTH_ALLOWED_EMAIL_DOMAINS` in the app environment, and build.
 7. **Create the organization and the first admin** once, in the Supabase SQL editor:
