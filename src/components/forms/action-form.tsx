@@ -2,7 +2,7 @@
 
 import { useActionState, type ReactNode } from "react";
 
-import type { ActionResult } from "@/lib/validation/members";
+import type { ActionResult } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 type Action = (prev: ActionResult, formData: FormData) => Promise<ActionResult>;
@@ -15,7 +15,8 @@ export function ActionForm({
   label,
 }: {
   action: Action;
-  children: ReactNode;
+  /** Render function receives the last result, e.g. to show field errors. */
+  children: ReactNode | ((state: ActionResult) => ReactNode);
   className?: string;
   label: string;
 }) {
@@ -23,9 +24,9 @@ export function ActionForm({
   return (
     <form action={formAction} aria-label={label} aria-busy={pending} className={cn("space-y-2", className)}>
       <fieldset disabled={pending} className="contents">
-        {children}
+        {typeof children === "function" ? children(state) : children}
       </fieldset>
-      {state ? (
+      {state && typeof children !== "function" ? (
         <p
           role={state.ok ? "status" : "alert"}
           className={cn("text-xs", state.ok ? "text-abn-teal-text" : "text-destructive")}

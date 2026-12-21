@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateRetention } from "@/features/settings/actions";
-import { ActionForm } from "@/features/settings/components/action-form";
+import { ActionForm } from "@/components/forms/action-form";
 import { getRetentionSummary } from "@/features/settings/members.server";
 import { getAuthContext } from "@/lib/auth/session.server";
 import { formatDate } from "@/lib/format";

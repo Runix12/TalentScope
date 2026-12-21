@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { changeMemberRole, inviteMember, revokeInvitation, setMemberActive } from "@/features/settings/actions";
-import { ActionForm, selectClassName } from "@/features/settings/components/action-form";
+import { ActionForm, selectClassName } from "@/components/forms/action-form";
 import { listMembers, listOpenInvitations } from "@/features/settings/members.server";
 import { getAuthContext } from "@/lib/auth/session.server";
 import { formatDate } from "@/lib/format";

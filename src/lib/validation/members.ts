@@ -21,7 +21,7 @@ export const setActiveSchema = z.object({
 });
 export const revokeInvitationSchema = z.object({ invitationId: uuidSchema });
 
-export type ActionResult = { ok: true; message: string } | { ok: false; error: string } | null;
+export type { ActionResult } from "@/lib/actions";
 
 /** Maps database errors from RLS, triggers and constraints to user-facing messages. */
 export function memberErrorMessage(code: string | undefined, fallback = "The change could not be saved."): string {

@@ -2,25 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { localSupabaseEnv } from "../../scripts/local-supabase.mjs";
 
-// Fictional users from supabase/seed.sql (local stack only).
-const PASSWORD = "talentscope-local";
-const ORG_A = "ABN Cleanroom Technology (local demo)";
-
-async function signIn(page: Page, email: string, path = "/dashboard") {
-  await page.goto(path);
-  await expect(page).toHaveURL(/\/sign-in/);
-  await page.getByLabel("E-mail", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in with password" }).click();
-}
-
-async function signOut(page: Page) {
-  await page.getByRole("button", { name: "User menu" }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-}
-
-const visibleMain = (page: Page) => page.locator("main").filter({ visible: true });
+import { ORG_A, PASSWORD, signIn, signOut, visibleMain } from "./helpers";
 
 test("visitors without a session are sent to sign-in and back after signing in", async ({ page }) => {
   await page.goto("/candidates");
@@ -89,6 +71,10 @@ test("admin invites, revokes and manages roles", async ({ page }) => {
   await viewerRow.getByRole("button", { name: "Save" }).click();
   await expect(viewerRow.getByRole("status")).toHaveText("Role updated.");
   await expect(viewerRow.getByRole("combobox")).toHaveValue("recruiter");
+  // Restore the seed role for later tests.
+  await viewerRow.getByRole("combobox").selectOption("viewer");
+  await viewerRow.getByRole("button", { name: "Save" }).click();
+  await expect(viewerRow.getByRole("combobox")).toHaveValue("viewer");
 
   const selfRow = page.getByRole("row").filter({ hasText: "(you)" });
   await expect(selfRow.locator("select, button")).toHaveCount(0);

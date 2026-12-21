@@ -18,3 +18,10 @@ export const REGION_LABELS: Record<Region, string> = {
 
 export const languageSchema = z.enum(["nl", "fr", "en", "de"]);
 export type Language = z.infer<typeof languageSchema>;
+
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  nl: "Dutch",
+  fr: "French",
+  en: "English",
+  de: "German",
+};
