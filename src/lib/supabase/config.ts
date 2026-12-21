@@ -32,12 +32,12 @@ export function getSupabaseStatus(): IntegrationStatus {
     return {
       ...base,
       state: "not_configured",
-      detail: "No Supabase project connected. Authentication and data storage arrive in Phase 2.",
+      detail: "No Supabase project connected. The app runs in demo mode without sign-in or stored data.",
     };
   }
   return {
     ...base,
     state: "configured",
-    detail: "Credentials present. Connection is not verified until Phase 2 adds auth and schema.",
+    detail: "Credentials present. Sign-in and all data access go through this project.",
   };
 }

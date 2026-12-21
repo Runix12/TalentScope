@@ -8,6 +8,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A separate output directory lets the signed-in e2e suite use its own build
+  // (NEXT_PUBLIC_* values are fixed at build time). See scripts/e2e-auth.mjs.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

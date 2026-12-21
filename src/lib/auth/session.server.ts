@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 
 import { ACCESS_PENDING_PATH, SIGN_IN_PATH } from "@/lib/auth/rules";
@@ -35,6 +36,8 @@ export type AuthContext =
   | { status: "member"; user: SessionUser; profile: MemberProfile };
 
 export const getAuthContext = cache(async (): Promise<AuthContext> => {
+  // Authentication is always request-time; this also lets the Supabase client read the clock.
+  await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "demo" };
 

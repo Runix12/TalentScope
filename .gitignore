@@ -5,6 +5,7 @@ node_modules/
 
 # next.js / build output
 .next/
+.next-e2e-auth/
 out/
 build/
 next-env.d.ts

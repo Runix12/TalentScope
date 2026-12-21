@@ -34,7 +34,7 @@ test("top bar shows workspace, search, notifications and user menu", async ({ pa
   await expect(page.getByText("ABN Cleanroom Technology", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
   await page.getByRole("button", { name: "User menu" }).click();
-  await expect(page.getByText("Authentication and roles arrive in Phase 2.")).toBeVisible();
+  await expect(page.getByText(/No Supabase project is connected/)).toBeVisible();
 });
 
 test("sidebar navigates to every module", async ({ page, isMobile }) => {

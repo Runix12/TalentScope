@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TeamSection } from "@/features/settings/components/team-section";
 import { settingsModule } from "@/features/settings/module";
 import { getIntegrationStatuses } from "@/lib/integrations.server";
 import { PERMISSIONS, ROLES, ROLE_LABELS, hasPermission } from "@/lib/permissions";
@@ -33,6 +34,10 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title={settingsModule.title} description={settingsModule.summary} />
+
+      <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+        <TeamSection />
+      </Suspense>
 
       <Card>
         <CardHeader>
@@ -53,7 +58,7 @@ export default function SettingsPage() {
         <CardHeader>
           <CardHeading>Roles and permissions</CardHeading>
           <CardDescription>
-            Initial role model. Enforced on the server and with database row-level security from Phase 2.
+            Enforced on the server and in the database with row-level security.
           </CardDescription>
         </CardHeader>
         <CardContent className="px-0">
