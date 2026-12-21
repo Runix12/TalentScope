@@ -292,7 +292,9 @@ begin
 
   select * into invite
   from public.invitations i
-  where i.email = user_email::extensions.citext
+  -- Explicit operator: with search_path = '' a bare "=" would fall back to
+  -- case-sensitive text equality instead of the citext operator.
+  where i.email operator(extensions.=) user_email::extensions.citext
     and i.accepted_at is null
     and i.revoked_at is null
     and i.expires_at > now()

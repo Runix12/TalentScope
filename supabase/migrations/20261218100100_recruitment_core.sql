@@ -463,6 +463,25 @@ create policy "read ai assessments" on public.ai_assessments
 revoke insert, update, delete on public.job_match_stage_events, public.sourcing_results, public.ai_assessments
   from authenticated;
 
--- Ownership and audit columns cannot be rewritten by clients.
-revoke update (organization_id, created_by, created_at) on public.jobs, public.candidates from authenticated;
-revoke update (organization_id, stage_changed_at, stage_changed_by, created_at) on public.job_matches from authenticated;
+-- Ownership and audit columns cannot be rewritten by clients. A column-level REVOKE has
+-- no effect while a table-level UPDATE grant exists, so replace the table grant with a
+-- column list that leaves out the protected columns.
+do $$
+declare
+  t text;
+  cols text;
+begin
+  foreach t in array array['jobs', 'job_requirements', 'candidates', 'candidate_sources', 'candidate_experience',
+                           'candidate_education', 'candidate_skills', 'job_matches', 'sourcing_runs',
+                           'activities', 'tasks', 'consent_records']
+  loop
+    select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into cols
+    from information_schema.columns
+    where table_schema = 'public' and table_name = t
+      and column_name not in ('id', 'organization_id', 'created_by', 'created_at', 'updated_at',
+                              'stage_changed_at', 'stage_changed_by', 'user_id');
+    execute format('revoke update on public.%I from authenticated', t);
+    execute format('grant update (%s) on public.%I to authenticated', cols, t);
+  end loop;
+end;
+$$;
