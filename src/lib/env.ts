@@ -39,6 +39,11 @@ export const serverEnvSchema = z.object({
   /** "true" enables e-mail/password sign-in, only when Supabase runs on localhost. For local development and e2e tests. */
   TALENTSCOPE_DEV_PASSWORD_LOGIN: optionalString,
   /**
+   * "true" adds sign-in by e-mail link (prototype phase, before Microsoft sign-in is set up).
+   * Only active together with AUTH_ALLOWED_EMAIL_DOMAINS; access still requires an invitation.
+   */
+  TALENTSCOPE_EMAIL_LINK_SIGNIN: optionalString,
+  /**
    * Shared secret for the weekly automation endpoint (n8n sends it as a Bearer
    * token). At least 32 characters; the endpoint stays disabled otherwise.
    */

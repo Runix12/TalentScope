@@ -40,6 +40,8 @@ timeout of at least 60 seconds for `/api/automation/run`.
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
    `AUTH_ALLOWED_EMAIL_DOMAINS`, `ANTHROPIC_API_KEY`, `TALENTSCOPE_AUTOMATION_SECRET`.
    Never set `TALENTSCOPE_DEV_PASSWORD_LOGIN` or `TALENTSCOPE_AI_PROVIDER` outside development.
+   For a private prototype before Microsoft sign-in exists, `TALENTSCOPE_EMAIL_LINK_SIGNIN=true`
+   (README, "Prototype sign-in by e-mail link"); remove it once Microsoft sign-in works.
 5. Build and start. `NEXT_PUBLIC_*` values are fixed at build time: rebuild after changing them.
 6. Create the first admin once, in the Supabase SQL editor:
    `select private.bootstrap_organization('ABN Cleanroom Technology', '<admin e-mail>');`

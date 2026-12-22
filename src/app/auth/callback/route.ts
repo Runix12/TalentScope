@@ -9,10 +9,22 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * e-mail domain allow-list and claims a pending invitation. Access itself is
  * decided by the user's profile, which only exists after an invitation.
  */
+/**
+ * The address the browser used. Behind `next start`, request.url can name another
+ * host (localhost instead of 127.0.0.1), which would lose the session cookie.
+ */
+function browserOrigin(request: NextRequest): string {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return request.nextUrl.origin;
+  const proto = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
+  return `${proto}://${host}`;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const next = safeNextPath(searchParams.get("next"));
-  const fail = (error: string) => NextResponse.redirect(new URL(`${SIGN_IN_PATH}?error=${error}`, request.url));
+  const origin = browserOrigin(request);
+  const fail = (error: string) => NextResponse.redirect(new URL(`${SIGN_IN_PATH}?error=${error}`, origin));
 
   const code = searchParams.get("code");
   const supabase = await createSupabaseServerClient();
@@ -33,5 +45,5 @@ export async function GET(request: NextRequest) {
   // this covers users who were invited after signing in once.
   await supabase.rpc("claim_invitation");
 
-  return NextResponse.redirect(new URL(next, request.url));
+  return NextResponse.redirect(new URL(next, origin));
 }
