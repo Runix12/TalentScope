@@ -7,7 +7,11 @@ import type {
 import { AWAITING_REVIEW_STAGES, type PipelineStage } from "@/lib/validation";
 
 /** Stages that no longer count as an active process for a vacancy. */
-const INACTIVE_STAGES: ReadonlySet<PipelineStage> = new Set(["hired", "not_interested", "archived"]);
+const INACTIVE_STAGES: ReadonlySet<PipelineStage> = new Set([
+  "hired",
+  "not_interested",
+  "archived",
+]);
 
 /** Vacancies with fewer active candidates than this are flagged as low flow. */
 export const LOW_FLOW_THRESHOLD = 2;
@@ -47,8 +51,10 @@ export interface DashboardMetrics {
   vacancyOverview: readonly VacancyOverviewRow[];
 }
 
-const byDateDesc = <T>(get: (item: T) => string) => (a: T, b: T) =>
-  get(b).localeCompare(get(a));
+const byDateDesc =
+  <T>(get: (item: T) => string) =>
+  (a: T, b: T) =>
+    get(b).localeCompare(get(a));
 
 export function computeDashboardMetrics(data: DashboardData, limit = 5): DashboardMetrics {
   const { vacancies, candidates, sourcingRuns, referenceDate } = data;
@@ -69,8 +75,10 @@ export function computeDashboardMetrics(data: DashboardData, limit = 5): Dashboa
 
   return {
     activeVacancies: vacancies.filter((v) => v.status === "open").length,
-    totalCandidateProfiles: candidates.length,
-    newCandidatesThisWeek: candidates.filter((c) => isInSameIsoWeek(c.discoveredOn, referenceDate)).length,
+    totalCandidateProfiles: data.profiles?.total ?? candidates.length,
+    newCandidatesThisWeek:
+      data.profiles?.newThisWeek ??
+      candidates.filter((c) => isInSameIsoWeek(c.discoveredOn, referenceDate)).length,
     candidatesAwaitingReview: candidates.filter((c) => AWAITING_REVIEW_STAGES.has(c.stage)).length,
     recentSourcingRuns: [...sourcingRuns].sort(byDateDesc((r) => r.startedAt)).slice(0, limit),
     recentDiscoveries: [...candidates].sort(byDateDesc((c) => c.discoveredOn)).slice(0, limit),

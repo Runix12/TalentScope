@@ -1,0 +1,116 @@
+name: Database migrations
+
+# Applies the migrations in supabase/migrations to a hosted Supabase project.
+# Started by hand only (Actions → Database migrations → Run workflow).
+#
+# Setup (once per target, under Settings → Environments → staging / production):
+#   secret   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com → Account → Access Tokens)
+#   secret   SUPABASE_DB_PASSWORD   the project's database password
+#   variable SUPABASE_PROJECT_REF   the project ref (the code in https://<ref>.supabase.co)
+#   optional secret SUPABASE_DB_URL the Session pooler connection string, only if the run
+#                                   reports that IPv6 is not supported
+# Protect the production environment with a required reviewer.
+#
+# Never loads seed data: seed.sql holds fictional test data for local development only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which Supabase project
+        type: choice
+        options: [staging, production]
+        default: staging
+      mode:
+        description: Preview only lists pending migrations; apply runs them
+        type: choice
+        options: [preview, apply]
+        default: preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-migrations-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      TARGET: ${{ inputs.target }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - name: Production only from main
+        if: inputs.target == 'production' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production migrations run only from the main branch (this run: $GITHUB_REF)."
+          exit 1
+
+      - name: Check settings
+        run: |
+          missing=0
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Secret SUPABASE_ACCESS_TOKEN is missing in environment $TARGET."; missing=1; }
+            [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Secret SUPABASE_DB_PASSWORD is missing in environment $TARGET."; missing=1; }
+            if ! printf '%s' "$PROJECT_REF" | grep -Eq '^[a-z]{20}$'; then
+              echo "::error::Variable SUPABASE_PROJECT_REF in environment $TARGET must be the 20-letter project ref."
+              missing=1
+            fi
+          fi
+          exit $missing
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Installs the Supabase CLI version pinned in package-lock.json.
+      - run: npm ci
+
+      - name: Choose the database
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            echo "::add-mask::$SUPABASE_DB_URL"
+            echo "REMOTE=$SUPABASE_DB_URL" >> "$GITHUB_ENV"
+            echo "Target: $TARGET (connection string from SUPABASE_DB_URL)"
+          else
+            echo "REMOTE=$PROJECT_REF" >> "$GITHUB_ENV"
+            echo "Target: $TARGET (project $PROJECT_REF)"
+          fi
+
+      - name: Migration history before
+        run: npx supabase migration list --remote="$REMOTE"
+
+      - name: Pending migrations (dry run)
+        run: npx supabase db push --remote="$REMOTE" --dry-run
+
+      - name: Apply migrations
+        if: inputs.mode == 'apply'
+        env:
+          SUPABASE_YES: "true"
+        run: npx supabase db push --remote="$REMOTE" --yes
+
+      - name: Migration history after
+        if: inputs.mode == 'apply'
+        run: npx supabase migration list --remote="$REMOTE"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Database migrations: $TARGET ($MODE)"
+            echo
+            echo "Migration files in this commit: $(ls supabase/migrations/*.sql 2>/dev/null | wc -l)"
+            if [ "$MODE" = "preview" ]; then
+              echo
+              echo "Nothing was changed. Run again with mode **apply** to run the pending migrations."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

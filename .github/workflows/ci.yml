@@ -18,6 +18,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run verify
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  database-and-auth:
+    # Local Supabase stack (Docker) with seeded, fictional data only.
+    runs-on: ubuntu-latest
+    env:
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y libtap-parser-sourcehandler-pgtap-perl postgresql-client
+      - run: npm run db:start
+      - name: Database tests (RLS, roles, pipeline guard, invitations)
+        run: npm run test:db
+      - name: Generated database types are up to date
+        run: npm run db:types && git diff --exit-code src/types/database.ts
+      - name: Backup and restore test
+        run: npm run db:restore-test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:e2e-auth
+      - name: Signed-in e2e tests
+        run: npm run test:e2e:auth

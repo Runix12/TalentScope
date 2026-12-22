@@ -18,18 +18,43 @@ export const pipelineStageSchema = z.enum([
 ]);
 export type PipelineStage = z.infer<typeof pipelineStageSchema>;
 
-export const PIPELINE_STAGES: readonly { id: PipelineStage; label: string; description: string }[] = [
-  { id: "discovered", label: "Discovered", description: "Found through an authorized source; not yet reviewed." },
-  { id: "to_review", label: "To review", description: "Recruiter needs to verify profile quality and relevance." },
-  { id: "shortlisted", label: "Shortlisted", description: "Recruiter considers the candidate potentially suitable." },
-  { id: "approved_for_contact", label: "Approved for contact", description: "Recruiter approved the next contact step." },
-  { id: "contacted", label: "Contacted", description: "An outreach attempt has been recorded." },
-  { id: "responded", label: "Responded", description: "Candidate has replied." },
-  { id: "interview", label: "Interview", description: "Candidate is in an interview process." },
-  { id: "hired", label: "Hired", description: "Successful outcome recorded." },
-  { id: "not_interested", label: "Not interested", description: "Candidate declined or is not interested." },
-  { id: "archived", label: "Archived", description: "No active process; retention rules still apply." },
-];
+export const PIPELINE_STAGES: readonly { id: PipelineStage; label: string; description: string }[] =
+  [
+    {
+      id: "discovered",
+      label: "Discovered",
+      description: "Found through an authorized source; not yet reviewed.",
+    },
+    {
+      id: "to_review",
+      label: "To review",
+      description: "Recruiter needs to verify profile quality and relevance.",
+    },
+    {
+      id: "shortlisted",
+      label: "Shortlisted",
+      description: "Recruiter considers the candidate potentially suitable.",
+    },
+    {
+      id: "approved_for_contact",
+      label: "Approved for contact",
+      description: "Recruiter approved the next contact step.",
+    },
+    { id: "contacted", label: "Contacted", description: "An outreach attempt has been recorded." },
+    { id: "responded", label: "Responded", description: "Candidate has replied." },
+    { id: "interview", label: "Interview", description: "Candidate is in an interview process." },
+    { id: "hired", label: "Hired", description: "Successful outcome recorded." },
+    {
+      id: "not_interested",
+      label: "Not interested",
+      description: "Candidate declined or is not interested.",
+    },
+    {
+      id: "archived",
+      label: "Archived",
+      description: "No active process; retention rules still apply.",
+    },
+  ];
 
 /**
  * Stages that represent a consequential recruitment decision. Moving a match
@@ -55,4 +80,15 @@ export function isTransitionAllowed(to: PipelineStage, actor: TransitionActor): 
 }
 
 /** Stages counted as "awaiting review" on the dashboard. */
-export const AWAITING_REVIEW_STAGES: ReadonlySet<PipelineStage> = new Set(["discovered", "to_review"]);
+export const AWAITING_REVIEW_STAGES: ReadonlySet<PipelineStage> = new Set([
+  "discovered",
+  "to_review",
+]);
+
+/** Stages of an ongoing process (board columns); the rest are closed outcomes. */
+export const ACTIVE_PIPELINE_STAGES = PIPELINE_STAGES.filter(
+  (s) => s.id !== "not_interested" && s.id !== "archived",
+);
+export const CLOSED_PIPELINE_STAGES = PIPELINE_STAGES.filter(
+  (s) => s.id === "not_interested" || s.id === "archived",
+);

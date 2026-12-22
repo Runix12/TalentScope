@@ -6,7 +6,8 @@ export const candidatesModule: ModuleDefinition = {
   href: "/candidates",
   summary: "One central talent database with a single record per person.",
   plannedPhase: 3,
-  plannedPhaseLabel: "Phase 3 — Recruitment CRM",
+  plannedPhaseLabel: "Available — needs a connected workspace",
+  placeholderTitle: "Connect a workspace to use this module",
   capabilities: [
     "Search and filter candidate profiles by function, region, skills and source",
     "Experience, education and skills with evidence per item",

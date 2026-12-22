@@ -29,6 +29,20 @@ export const serverEnvSchema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   ANTHROPIC_MODEL: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
+  /**
+   * "fixture" swaps the Claude API for deterministic test output. Only honoured
+   * against a LOCAL Supabase stack (e2e tests); never in a hosted environment.
+   */
+  TALENTSCOPE_AI_PROVIDER: optionalString.pipe(z.enum(["fixture"]).optional()),
+  /** Comma-separated e-mail domains allowed to sign in (defence in depth next to the single-tenant Entra ID app). */
+  AUTH_ALLOWED_EMAIL_DOMAINS: optionalString,
+  /** "true" enables e-mail/password sign-in, only when Supabase runs on localhost. For local development and e2e tests. */
+  TALENTSCOPE_DEV_PASSWORD_LOGIN: optionalString,
+  /**
+   * Shared secret for the weekly automation endpoint (n8n sends it as a Bearer
+   * token). At least 32 characters; the endpoint stays disabled otherwise.
+   */
+  TALENTSCOPE_AUTOMATION_SECRET: optionalString,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

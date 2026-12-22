@@ -1,0 +1,280 @@
+{
+  "name": "TalentScope weekly automation",
+  "nodes": [
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000001",
+      "name": "Every Monday 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000002",
+      "name": "Advance weekly run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://talentscope.example.com/api/automation/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 75000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "TalentScope automation secret"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000003",
+      "name": "Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.done }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000004",
+      "name": "Attempts left?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        780,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000005",
+      "name": "Wait 30 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        560
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "webhookId": "5b0c3f2e-0001-4c1a-9f00-0000000000w1"
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000006",
+      "name": "Build message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Counts only: the endpoint never returns candidate names or contact details.\nconst r = $input.first().json;\nconst runs = Array.isArray(r.runs) ? r.runs : [];\nconst lines = [];\nif (r.done !== true) {\n  lines.push('The weekly run did not finish within the retry budget. Open TalentScope > Sourcing and choose Continue, or wait for the next call.');\n}\nif (r.error) lines.push(`Error: ${r.error}`);\nif (r.done === true && runs.length === 0) {\n  lines.push('No organization has the weekly run switched on (TalentScope > Settings > Weekly automation).');\n}\nfor (const run of runs) {\n  lines.push('');\n  lines.push(`${run.organization ?? 'Organization'}: ${run.status}`);\n  for (const line of run.lines ?? []) lines.push(line);\n}\nreturn [{ json: { subject: `TalentScope weekly summary ${r.runKey ?? ''}`.trim(), text: lines.join('\\n') } }];\n"
+      }
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000007",
+      "name": "Send summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1300,
+        200
+      ],
+      "disabled": true,
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "5b0c3f2e-0001-4c1a-9f00-000000000008",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ],
+      "parameters": {
+        "content": "## TalentScope weekly automation\n\nEvery Monday 07:00 (Europe/Brussels) this calls TalentScope until the week's run is done, then sends the summary (counts only).\n\nSetup:\n1. In **Advance weekly run**, replace the URL host with your TalentScope address.\n2. Create a **Header Auth** credential named `TalentScope automation secret`: name `Authorization`, value `Bearer <TALENTSCOPE_AUTOMATION_SECRET>`. Never paste the secret into a node.\n3. Configure **Send summary** (SMTP credential, from/to) or replace it with a Microsoft Teams node. Then enable it.\n4. Activate the workflow. Admins switch the weekly run on in TalentScope > Settings.",
+        "height": 300,
+        "width": 520
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 07:00": {
+      "main": [
+        [
+          {
+            "node": "Advance weekly run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Advance weekly run": {
+      "main": [
+        [
+          {
+            "node": "Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done?": {
+      "main": [
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attempts left?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attempts left?": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 seconds": {
+      "main": [
+        [
+          {
+            "node": "Advance weekly run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message": {
+      "main": [
+        [
+          {
+            "node": "Send summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Brussels",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

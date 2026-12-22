@@ -4,17 +4,19 @@ export interface VacancySummary {
   id: string;
   title: string;
   functionGroup: FunctionGroup;
-  region: Region;
-  location: string;
+  region: Region | null;
+  location: string | null;
   status: JobStatus;
   openedOn: string; // ISO date
 }
 
 export interface CandidateDiscovery {
   id: string;
+  /** Set for live data: links the entry to the candidate profile. */
+  candidateId?: string;
   /** Display label. Demo data uses fictional placeholders, never real names. */
   label: string;
-  headline: string;
+  headline: string | null;
   functionGroup: FunctionGroup;
   region: Region | "unknown";
   vacancyId: string;
@@ -43,4 +45,9 @@ export interface DashboardData {
   vacancies: readonly VacancySummary[];
   candidates: readonly CandidateDiscovery[];
   sourcingRuns: readonly SourcingRunSummary[];
+  /**
+   * Live data: profile counts from the candidates table. `candidates` then holds
+   * candidate–vacancy matches, so its length is not the number of profiles.
+   */
+  profiles?: { total: number; newThisWeek: number };
 }

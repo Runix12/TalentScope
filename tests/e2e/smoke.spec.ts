@@ -19,7 +19,7 @@ test("root redirects to the dashboard", async ({ page }) => {
 test("dashboard shows key figures and labels demo data", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByText("Demo data").first()).toBeVisible();
-  await expect(page.getByText("This dashboard shows fictional demo data.")).toBeVisible();
+  await expect(page.getByText("This dashboard shows fictional demo data.").filter({ visible: true })).toBeVisible();
   const figures = page.getByRole("region", { name: "Key figures" });
   for (const label of ["Active vacancies", "Candidate profiles", "New this week", "Awaiting review"]) {
     await expect(figures.getByText(label, { exact: true })).toBeVisible();
@@ -34,7 +34,7 @@ test("top bar shows workspace, search, notifications and user menu", async ({ pa
   await expect(page.getByText("ABN Cleanroom Technology", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
   await page.getByRole("button", { name: "User menu" }).click();
-  await expect(page.getByText("Authentication and roles arrive in Phase 2.")).toBeVisible();
+  await expect(page.getByText(/No Supabase project is connected/)).toBeVisible();
 });
 
 test("sidebar navigates to every module", async ({ page, isMobile }) => {
@@ -53,15 +53,18 @@ test("sidebar navigates to every module", async ({ page, isMobile }) => {
 });
 
 test("module pages explain scope and planned phase", async ({ page }) => {
+  await page.goto("/analytics");
+  await expect(page.getByText("Weekly sourcing yield against the 10–25 profiles target")).toBeVisible();
   await page.goto("/sourcing");
-  await expect(page.getByText("Phase 5 — Sourcing integrations")).toBeVisible();
+  await expect(page.getByText("Connect a workspace to use this module")).toBeVisible();
   await expect(page.getByText(/no LinkedIn scraping/)).toBeVisible();
 });
 
 test("settings shows integrations as not configured without credentials", async ({ page }) => {
   await page.goto("/settings");
-  await expect(page.getByText("Supabase (database & auth)")).toBeVisible();
-  await expect(page.getByText("Not configured").first()).toBeVisible();
+  // Filter to visible matches: a previously shown route can stay in the DOM, hidden.
+  await expect(page.getByText("Supabase (database & auth)").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Not configured").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("layout has no horizontal overflow", async ({ page }) => {
@@ -90,6 +93,8 @@ test("unknown routes return 404", async ({ page }) => {
 test("keyboard users can skip to the main content", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard navigation is checked on desktop");
   await page.goto("/dashboard");
+  // Keys pressed within milliseconds of load (before hydration) can be swallowed; real users are slower.
+  await page.waitForLoadState("networkidle");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
