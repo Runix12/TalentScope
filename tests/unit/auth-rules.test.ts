@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isDevPasswordLoginEnabled,
   isEmailDomainAllowed,
+  isEmailLinkSignInEnabled,
   isPublicPath,
   parseAllowedDomains,
   safeNextPath,
@@ -98,5 +99,19 @@ describe("sign-in errors", () => {
     expect(signInErrorMessage("domain")).toMatch(/not allowed/);
     expect(signInErrorMessage("<script>")).toBeNull();
     expect(signInErrorMessage("toString")).toBeNull();
+  });
+});
+
+describe("e-mail link sign-in", () => {
+  it("needs the flag and a domain allow-list", () => {
+    expect(isEmailLinkSignInEnabled("true", ["abn-cleanroomtechnology.com"])).toBe(true);
+    expect(isEmailLinkSignInEnabled("true", [])).toBe(false);
+    expect(isEmailLinkSignInEnabled(undefined, ["abn-cleanroomtechnology.com"])).toBe(false);
+    expect(isEmailLinkSignInEnabled("1", ["abn-cleanroomtechnology.com"])).toBe(false);
+  });
+
+  it("has user-facing messages for its errors", () => {
+    expect(signInErrorMessage("email")).toMatch(/valid e-mail/);
+    expect(signInErrorMessage("email_link")).toMatch(/could not be sent/);
   });
 });

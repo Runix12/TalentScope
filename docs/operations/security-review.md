@@ -4,7 +4,7 @@ Reviewed before handing over for production setup. "Tested" means an automated t
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Authentication | Microsoft (Entra ID) only in production; invite-only; optional e-mail domain allow-list; password sign-in only against a localhost database | `src/lib/auth`, tested (e2e auth, unit auth rules) |
+| Authentication | Microsoft (Entra ID) only in production; invite-only; optional e-mail domain allow-list; password sign-in only against a localhost database; optional prototype sign-in by e-mail link (flag + domain allow-list, invite-only, domain re-checked in the callback) | `src/lib/auth`, tested (e2e auth, unit auth rules) |
 | Authorization | Role checks on the server and RLS on every table; column-level grants on sensitive columns | pgTAP: isolation for all 21 organization-scoped tables, roles, column protection |
 | Cross-organization isolation | Members of another organization see and change nothing | pgTAP 01, e2e per module |
 | Server-only writes | AI assessments, scores, run logs and automation runs are written only by the server | pgTAP 08–10 |

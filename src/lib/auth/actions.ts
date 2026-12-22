@@ -12,6 +12,7 @@ import {
   SIGN_IN_PATH,
   isDevPasswordLoginEnabled,
   isEmailDomainAllowed,
+  isEmailLinkSignInEnabled,
   parseAllowedDomains,
   safeNextPath,
 } from "@/lib/auth/rules";
@@ -82,6 +83,45 @@ export async function signInWithPassword(formData: FormData): Promise<void> {
     signInRedirect("domain");
   }
   redirect(next);
+}
+
+const emailLinkSchema = z.object({
+  email: z.email().max(254),
+  next: z.string().optional(),
+});
+
+/**
+ * Prototype sign-in: Supabase e-mails a one-time link that returns to the auth
+ * callback (PKCE, same browser). Only for addresses on the domain allow-list;
+ * the callback checks the domain again and access still requires an invitation.
+ * The response does not reveal whether an address has access.
+ */
+export async function signInWithEmailLink(formData: FormData): Promise<void> {
+  const env = getServerEnv();
+  const allowed = parseAllowedDomains(env.ok ? env.data.AUTH_ALLOWED_EMAIL_DOMAINS : undefined);
+  if (!env.ok || !isEmailLinkSignInEnabled(env.data.TALENTSCOPE_EMAIL_LINK_SIGNIN, allowed)) {
+    signInRedirect("not_configured");
+  }
+
+  const parsed = emailLinkSchema.safeParse({
+    email: formData.get("email"),
+    next: formData.get("next") ?? undefined,
+  });
+  const next = safeNextPath(parsed.success ? parsed.data.next : undefined);
+  if (!parsed.success) signInRedirect("email", next);
+  const email = parsed.data.email.trim().toLowerCase();
+  if (!isEmailDomainAllowed(email, allowed)) signInRedirect("domain", next);
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) signInRedirect("not_configured");
+
+  const emailRedirectTo = `${await requestOrigin()}${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(next)}`;
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo, shouldCreateUser: true },
+  });
+  if (error) signInRedirect("email_link", next);
+  redirect(`${SIGN_IN_PATH}?sent=1`);
 }
 
 export async function signOut(): Promise<void> {

@@ -116,6 +116,7 @@ See [`.env.example`](.env.example).
 | `SUPABASE_SECRET_KEY` | server | 4 | Server-only writes of AI assessments and match scores, after an RLS-checked read. Bypasses RLS. AI stays off without it |
 | `AUTH_ALLOWED_EMAIL_DOMAINS` | server | 2 | Optional comma-separated allow-list (e.g. the ABN domain), checked after sign-in |
 | `TALENTSCOPE_DEV_PASSWORD_LOGIN` | server | 2 | `true` enables password sign-in, only with a localhost Supabase URL |
+| `TALENTSCOPE_EMAIL_LINK_SIGNIN` | server | 8 | `true` adds sign-in by e-mail link for the prototype phase; only together with `AUTH_ALLOWED_EMAIL_DOMAINS` |
 | `ANTHROPIC_API_KEY` | server | 4 | Never exposed to the browser |
 | `ANTHROPIC_MODEL` | server | 4 | Default `claude-opus-5-5` |
 | `TALENTSCOPE_AUTOMATION_SECRET` | server | 6 | Bearer secret for the n8n endpoint `POST /api/automation/run`, at least 32 characters; endpoint off without it |
@@ -149,6 +150,24 @@ Values are validated with Zod (`src/lib/env.ts`). Missing or invalid values neve
   notes do not count. `public.candidate_retention` gives each candidate's retention date.
   Nothing is deleted automatically: candidates past their date are counted in Settings and get a
   review list in the candidates module; deletion is a separate, recorded action.
+
+### Prototype sign-in by e-mail link (before Microsoft sign-in exists)
+
+For a first, private prototype without the Entra ID app registration:
+
+1. **Supabase → Authentication → Sign In / Providers → Email**: keep it enabled.
+2. **Supabase → Authentication → URL Configuration**: Site URL = the app URL; add
+   `https://<app-host>/auth/callback` to the redirect URLs.
+3. Set `TALENTSCOPE_EMAIL_LINK_SIGNIN=true` and `AUTH_ALLOWED_EMAIL_DOMAINS=abn-cleanroomtechnology.com`
+   on the host. Without the domain list the option stays off.
+4. Create the organization and first admin with `private.bootstrap_organization` (step 7 below).
+
+The sign-in page then offers "Email me a sign-in link". Links go only to allowed domains, work once,
+must be opened in the browser that asked for them, and give access only to invited people. The
+callback checks the domain again. Supabase's built-in e-mail service is meant for testing and is
+rate-limited; check its current limits in the Supabase documentation, or configure your own SMTP
+server under Authentication → Emails. Once Microsoft sign-in works, remove the variable and disable
+the Email provider.
 
 ### Setting up Microsoft sign-in (hosted Supabase project)
 

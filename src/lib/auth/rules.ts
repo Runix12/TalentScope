@@ -65,11 +65,23 @@ export function isDevPasswordLoginEnabled(flag: string | undefined, supabaseUrl:
   }
 }
 
+/**
+ * Sign-in by e-mail link is meant for the prototype phase, before the Microsoft
+ * Entra ID app exists. It needs the explicit flag AND a non-empty domain
+ * allow-list, so a link can never be sent to an arbitrary address. Access itself
+ * still requires an invitation (no profile, no data).
+ */
+export function isEmailLinkSignInEnabled(flag: string | undefined, allowedDomains: string[]): boolean {
+  return flag === "true" && allowedDomains.length > 0;
+}
+
 export const SIGN_IN_ERRORS = {
   callback: "Sign-in could not be completed. Please try again.",
   domain: "This account is not allowed to use TalentScope. Sign in with your ABN Cleanroom Technology account.",
   provider: "Microsoft sign-in is not available right now. Please try again later.",
   credentials: "E-mail or password is incorrect.",
+  email: "Enter a valid e-mail address.",
+  email_link: "The sign-in link could not be sent. Please wait a few minutes and try again.",
   not_configured: "Authentication is not configured for this environment.",
 } as const;
 
